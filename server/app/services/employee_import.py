@@ -1,14 +1,3 @@
-"""Importación de empleados desde CSV o Excel (.xlsx).
-
-Dos pasos, sin estado en el servidor:
-1. `preview`: lee el archivo y clasifica cada fila en NEW / UPDATE / UNCHANGED / ERROR.
-2. `apply`: recibe las filas (ya leídas) y las vuelve a validar contra la BD antes de guardar,
-   por si algo cambió entre la vista previa y la confirmación.
-
-Columnas: número, nombre, departamento (encabezado opcional; sin él se toma ese orden).
-La importación nunca da de baja ni reactiva: solo crea o actualiza nombre/departamento.
-"""
-
 import csv
 import io
 import unicodedata
@@ -40,7 +29,7 @@ _HEADERS: dict[str, tuple[str, ...]] = {
 
 @dataclass
 class ImportRow:
-    row: int  # número de fila en el archivo (1 = primera fila)
+    row: int  
     employee_number: str
     full_name: str
     department: str
@@ -58,14 +47,14 @@ class ImportSummary:
 
 
 def _fold(text: str) -> str:
-    """Minúsculas, sin acentos ni espacios extra (para reconocer encabezados)."""
+
     nfkd = unicodedata.normalize("NFKD", text)
     plain = "".join(c for c in nfkd if not unicodedata.combining(c))
     return " ".join(plain.lower().replace("_", " ").split())
 
 
 def _cell(value: object) -> str:
-    """Excel entrega números como int/float: 1001.0 → '1001'."""
+
     if value is None:
         return ""
     if isinstance(value, bool):
@@ -120,7 +109,7 @@ def read_table(filename: str, data: bytes) -> list[list[str]]:
 
 
 def _column_map(header: list[str]) -> dict[str, int] | None:
-    """Índice de cada columna si la fila parece encabezado; None si no lo es."""
+
     folded = [_fold(h) for h in header]
     found: dict[str, int] = {}
     for key, names in _HEADERS.items():
@@ -140,7 +129,7 @@ def _column_map(header: list[str]) -> dict[str, int] | None:
 
 
 def parse_rows(table: list[list[str]]) -> list[ImportRow]:
-    """Convierte la tabla en filas (sin validar contra la BD). Ignora filas vacías."""
+
     if not table:
         raise ValidationFailed("El archivo está vacío.", field="file")
     columns = _column_map(table[0])
@@ -164,7 +153,7 @@ def parse_rows(table: list[list[str]]) -> list[ImportRow]:
 
 
 async def classify(db: AsyncSession, rows: list[ImportRow]) -> tuple[list[ImportRow], ImportSummary]:
-    """Valida cada fila y decide qué pasaría: alta, actualización, sin cambios o error."""
+
     visitor = str(await settings_store.get(db, "visitor_number"))
     existing = {
         e.employee_number: e for e in await db.scalars(select(Employee))
@@ -215,7 +204,7 @@ async def classify(db: AsyncSession, rows: list[ImportRow]) -> tuple[list[Import
 
 
 async def apply(db: AsyncSession, clock: Clock, rows: list[ImportRow]) -> tuple[list[ImportRow], ImportSummary]:
-    """Revalida y guarda en la transacción actual (el llamador hace commit). Las filas con error se omiten."""
+    
     rows, summary = await classify(db, rows)
     now = clock.now()
     for r in rows:

@@ -1,5 +1,3 @@
-"""Hash de contraseñas y PIN con bcrypt (en hilo aparte: bcrypt bloquea la CPU)."""
-
 import hashlib
 import re
 import secrets
@@ -13,7 +11,6 @@ from app.errors import ValidationFailed
 PIN_RE = re.compile(r"^[0-9]{4,6}$")
 MIN_PASSWORD = 8
 
-# Hash de relleno para que un usuario inexistente tarde lo mismo que uno real.
 _DUMMY_HASH = bcrypt.hashpw(b"dummy-password", bcrypt.gensalt(4)).decode()
 
 

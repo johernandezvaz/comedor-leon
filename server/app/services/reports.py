@@ -1,5 +1,3 @@
-"""Reportes por fecha y por empleado (los visitantes se incluyen y se cuentan aparte)."""
-
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -20,7 +18,7 @@ class ReportFilters:
     employee_number: str | None = None
     department: str | None = None
     shift_code: str | None = None
-    type: str | None = None  # EMPLOYEE | VISITOR
+    type: str | None = None 
 
     def validate(self) -> None:
         if self.date_to < self.date_from:
@@ -53,7 +51,7 @@ class DayTotals:
 
 
 async def by_date(db: AsyncSession, f: ReportFilters) -> tuple[list[DayTotals], DayTotals]:
-    """Una fila por cada día del rango (incluye días en cero) + fila de totales."""
+    
     f.validate()
     c = func.count()
     stmt = apply_filters(

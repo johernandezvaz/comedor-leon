@@ -18,7 +18,7 @@ def audit(
     details: dict[str, Any] | None = None,
     ip: str | None = None,
 ) -> None:
-    """Agrega una entrada de bitácora a la transacción en curso (se guarda con el commit)."""
+    
     db.add(
         AuditLog(
             admin_id=admin_id,

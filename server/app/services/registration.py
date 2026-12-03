@@ -1,9 +1,3 @@
-"""Registro de comidas desde el kiosko (empleados y visitantes).
-
-El orden de validación sigue la especificación: visitante → existe → activo → horario → duplicado.
-El turno y la fecha de servicio se calculan SIEMPRE con el reloj del servidor.
-"""
-
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from enum import StrEnum
@@ -94,7 +88,7 @@ def _record_event(rec: MealRecord) -> dict[str, object]:
 
 
 async def build_ticket(db: AsyncSession, rec: MealRecord, *, reprint: bool = False) -> Ticket:
-    """Datos del ticket a partir del registro guardado (sirve igual para registro y reimpresión)."""
+
     s = await settings_store.get_all(db)
     label = await db.scalar(select(Shift.label).where(Shift.code == rec.shift_code)) or rec.shift_code
     authorizer = (
@@ -113,7 +107,7 @@ async def build_ticket(db: AsyncSession, rec: MealRecord, *, reprint: bool = Fal
 
 
 async def register_employee(db: AsyncSession, clock: Clock, device: Device | None, raw_number: str) -> Result:
-    """Registra la comida de un empleado. Hace commit si tiene éxito."""
+
     try:
         number = normalize_employee_number(raw_number)
     except ValidationFailed:
@@ -165,7 +159,7 @@ async def register_employee(db: AsyncSession, clock: Clock, device: Device | Non
         ticket = await build_ticket(db, rec)
         await db.commit()
     except IntegrityError as exc:
-        # Carrera: otro registro simultáneo del mismo empleado ganó; el índice único lo detuvo.
+
         await db.rollback()
         if UNIQUE_SHIFT_INDEX in str(exc.orig):
             return Result(Outcome.DUPLICATE, "Ya cuenta con un registro para este turno", dup_detail)
@@ -175,7 +169,7 @@ async def register_employee(db: AsyncSession, clock: Clock, device: Device | Non
 
 
 async def _authorizing_admin(db: AsyncSession, pin: str) -> Admin | None:
-    """El PIN del visitante es el PIN personal de cualquier ADMIN activo."""
+
     admins = await db.scalars(
         select(Admin).where(Admin.is_active.is_(True), Admin.role == "ADMIN", Admin.pin_hash.is_not(None))
     )
@@ -188,15 +182,10 @@ async def _authorizing_admin(db: AsyncSession, pin: str) -> Admin | None:
 async def register_visitor(
     db: AsyncSession, clock: Clock, device: Device, pin: str, visitor_name: str | None
 ) -> Result:
-    """Registra un visitante autorizado por PIN. Sin límite por turno; sí valida horario.
-    Tras N fallos seguidos (por dispositivo) bloquea el flujo de visitante unos segundos."""
+    
     cfg = get_settings()
     now = clock.now()
 
-    # Bloquea la fila del dispositivo: dos intentos simultáneos no pierden la cuenta de fallos.
-    # FOR NO KEY UPDATE (key_share=True) y no FOR UPDATE: este último choca con el FOR KEY SHARE
-    # que toma la FK meal_records.device_id de un registro de empleado simultáneo, que a su vez
-    # retiene el contador de folio → deadlock (lo detectó test_concurrencia_mixta).
     dev = await db.scalar(
         select(Device)
         .where(Device.id == device.id)
@@ -264,7 +253,7 @@ async def mark_printed(db: AsyncSession, clock: Clock, device: Device, record_id
 
 
 async def mark_print_failed(db: AsyncSession, device: Device, record_id: int, error: str) -> bool:
-    """El registro ya quedó guardado; solo se anota que el ticket no salió (reimpresión desde la web)."""
+    
     rec = await db.get(MealRecord, record_id)
     if rec is None or rec.device_id != device.id:
         return False

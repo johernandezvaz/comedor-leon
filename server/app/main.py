@@ -1,5 +1,3 @@
-"""Aplicación FastAPI: API + build estático de la administración."""
-
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -31,12 +29,11 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None, dat
     app = FastAPI(
         title="Comedor API",
         version="0.1.0",
-        docs_url=None,  # /api/docs propio (app/docs.py): Swagger UI local, sin CDN
+        docs_url=None,  
         redoc_url=None,
         openapi_url="/api/openapi.json" if settings.is_dev else None,
         lifespan=lifespan,
-        # Sin telemetría: FastAPI trae instrumentación OpenTelemetry nativa; se apaga del todo
-        # para que ni FASTAPI_OTEL_AUTO_CONFIGURE ni un proveedor global la enciendan.
+
         telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False,
                    "auto_configure": False},
     )
@@ -57,7 +54,6 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None, dat
     if settings.is_dev:
         mount_docs(app)
 
-    # Debe ir al final: captura todo lo que no es API.
     mount_spa(app, settings.static_dir)
     return app
 

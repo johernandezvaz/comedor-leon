@@ -1,5 +1,3 @@
-"""Exporta el esquema OpenAPI a un archivo (lo usa `pnpm gen:api`)."""
-
 import json
 import sys
 from pathlib import Path

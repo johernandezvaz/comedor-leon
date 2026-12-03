@@ -1,5 +1,3 @@
-"""Reloj autoritativo del servidor. Se inyecta como dependencia para poder fijar la hora en pruebas."""
-
 from collections.abc import Callable
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -15,14 +13,13 @@ class Clock:
         self._now_fn = now_fn
 
     def now(self) -> datetime:
-        """Hora actual con zona (America/Mexico_City por defecto)."""
+
         if self._now_fn is not None:
             return self._now_fn().astimezone(self.tz)
         return datetime.now(self.tz)
 
 
 class FixedClock(Clock):
-    """Reloj fijo y ajustable para pruebas."""
 
     def __init__(self, tz: ZoneInfo, at: datetime) -> None:
         super().__init__(tz)
@@ -40,5 +37,5 @@ def system_clock() -> Clock:
 
 
 def get_clock(request: Request) -> Clock:
-    """Dependencia de FastAPI: el reloj vive en app.state y las pruebas lo reemplazan."""
+    
     return request.app.state.clock

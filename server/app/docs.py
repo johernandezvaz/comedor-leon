@@ -1,5 +1,3 @@
-"""/api/docs (solo desarrollo) con Swagger UI local: sin CDN y sin scripts en línea, compatible con la CSP."""
-
 from pathlib import Path
 
 from fastapi import FastAPI

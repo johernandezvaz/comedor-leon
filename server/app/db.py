@@ -1,5 +1,3 @@
-"""Motor async de SQLAlchemy (psycopg 3) y dependencia de sesión por petición."""
-
 from collections.abc import AsyncIterator
 
 from fastapi import Request
@@ -22,7 +20,7 @@ def make_sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
 
 
 async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
-    """Una sesión por petición. Los endpoints hacen commit explícito; si algo falla, rollback."""
+    
     maker: async_sessionmaker[AsyncSession] = request.app.state.sessionmaker
     async with maker() as session:
         try:

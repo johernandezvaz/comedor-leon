@@ -1,6 +1,3 @@
-"""Errores de negocio que los endpoints traducen a HTTP."""
-
-
 class BusinessError(Exception):
     """Regla de negocio violada (→ 409/422 según el caso)."""
 

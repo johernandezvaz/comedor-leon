@@ -1,5 +1,3 @@
-"""Sesiones web en servidor + rate limit del login en BD."""
-
 from datetime import timedelta
 
 from sqlalchemy import delete, func, select
@@ -55,7 +53,7 @@ async def create_session(
 
 
 async def resolve_session(db: AsyncSession, clock: Clock, token: str) -> AdminSession | None:
-    """Sesión válida o None. Expira tras N minutos sin actividad (y a las 12 h en cualquier caso)."""
+
     sess = await db.get(AdminSession, token_hash(token))
     if sess is None or sess.revoked_at is not None:
         return None
@@ -78,7 +76,7 @@ async def revoke_session(db: AsyncSession, clock: Clock, token: str) -> None:
 
 
 async def is_session_alive(db: AsyncSession, clock: Clock, token: str) -> bool:
-    """Como resolve_session pero de solo lectura: un SSE abierto no extiende la sesión."""
+    
     sess = await db.get(AdminSession, token_hash(token))
     if sess is None or sess.revoked_at is not None or not sess.admin.is_active:
         return False

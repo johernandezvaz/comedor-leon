@@ -1,5 +1,3 @@
-"""Tablets del kiosko: alta (token mostrado una sola vez), autenticación y revocación."""
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 

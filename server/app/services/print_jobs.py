@@ -1,6 +1,3 @@
-"""Reimpresión de tickets: la web crea un print_job, el servidor lo empuja a la tablet por SSE,
-la tablet lo pide, imprime y confirma. La web ve PENDING → SENT → PRINTED / ERROR."""
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,7 +23,7 @@ async def _target_device(db: AsyncSession, rec: MealRecord, device_id: int | Non
         dev = await db.get(Device, rec.device_id)
         if dev is not None and dev.is_active:
             return dev
-    # Si la tablet original ya no está, la activa vista más recientemente.
+        
     dev = await db.scalar(
         select(Device).where(Device.is_active.is_(True)).order_by(Device.last_seen_at.desc().nulls_last()).limit(1)
     )
@@ -52,7 +49,7 @@ async def request_reprint(
 
 
 async def pending_for_device(db: AsyncSession, device_id: int) -> list[int]:
-    """Trabajos que la tablet no ha confirmado (se reenvían al reconectar el SSE)."""
+
     rows = await db.scalars(
         select(PrintJob.id)
         .where(PrintJob.device_id == device_id, PrintJob.status.in_(("PENDING", "SENT")))
@@ -69,7 +66,7 @@ async def _job_for_device(db: AsyncSession, job_id: int, device: Device) -> Prin
 
 
 async def take_job(db: AsyncSession, clock: Clock, job_id: int, device: Device) -> Ticket:
-    """La tablet pide los datos del ticket; el trabajo pasa a SENT."""
+    
     job = await _job_for_device(db, job_id, device)
     rec = await db.get(MealRecord, job.record_id)
     assert rec is not None

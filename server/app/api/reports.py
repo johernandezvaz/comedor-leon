@@ -24,7 +24,6 @@ from app.schemas import (
 from app.services import excel_report, reports, settings_store
 from app.services.audit import audit
 
-# El kiosko manda heartbeat cada 10 s: 30 s sin noticias = desconectado.
 ONLINE_WINDOW = timedelta(seconds=30)
 
 router = APIRouter(tags=["reports"])

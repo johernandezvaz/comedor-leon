@@ -1,5 +1,3 @@
-"""Administradores (roles ADMIN y VIEWER)."""
-
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,8 +9,7 @@ ROLES = ("ADMIN", "VIEWER")
 
 
 async def ensure_pin_unique(db: AsyncSession, pin: str, *, exclude_id: int | None = None) -> None:
-    """Dos administradores no pueden compartir PIN: authorized_by quedaría ambiguo.
-    Como el hash lleva sal, se compara contra cada hash existente."""
+    
     stmt = select(Admin.pin_hash).where(Admin.pin_hash.is_not(None))
     if exclude_id is not None:
         stmt = stmt.where(Admin.id != exclude_id)

@@ -1,11 +1,3 @@
-"""Eventos en tiempo real con LISTEN/NOTIFY de PostgreSQL.
-
-- `publish()` hace pg_notify dentro de la transacción: el evento sale solo si hay commit.
-- `EventBus` (uno por proceso/worker) mantiene una conexión LISTEN y reparte cada evento a las
-  colas de los clientes SSE conectados a ESE worker. Como todos los workers escuchan el mismo
-  canal de PostgreSQL, un registro hecho en el worker A llega a un SSE abierto en el worker B.
-"""
-
 import asyncio
 import contextlib
 import json
@@ -30,7 +22,7 @@ async def publish(db: AsyncSession, event: str, data: dict[str, Any]) -> None:
 
 
 def libpq_dsn(sqlalchemy_url: str) -> str:
-    """postgresql+psycopg://… → postgresql://… (psycopg no entiende el dialecto de SQLAlchemy)."""
+
     return make_url(sqlalchemy_url).set(drivername="postgresql").render_as_string(hide_password=False)
 
 
@@ -42,7 +34,7 @@ class EventBus:
         self._ready = asyncio.Event()
 
     async def ensure_started(self) -> None:
-        """Arranca el listener la primera vez que alguien se suscribe (y espera a que escuche)."""
+
         if self._task is None or self._task.done():
             self._ready = asyncio.Event()
             self._task = asyncio.create_task(self._run(), name="comedor-event-bus")
@@ -61,7 +53,7 @@ class EventBus:
                         self._dispatch(notify.payload)
             except asyncio.CancelledError:
                 raise
-            except Exception:  # noqa: BLE001 — reconectar siempre
+            except Exception: 
                 self._ready.clear()
                 log.exception("Listener de eventos caído; reintento en %.0f s", backoff)
                 await asyncio.sleep(backoff)
@@ -76,7 +68,7 @@ class EventBus:
             try:
                 queue.put_nowait(event)
             except asyncio.QueueFull:
-                # Cliente lento: se descarta el evento para él (el siguiente heartbeat/consulta lo corrige).
+                
                 log.warning("Cola SSE llena; evento descartado")
 
     async def subscribe(self) -> asyncio.Queue[Event]:

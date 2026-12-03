@@ -1,5 +1,3 @@
-"""Modelos de entrada/salida del API (fuente de los tipos TS vía OpenAPI)."""
-
 from datetime import date, datetime, time
 from typing import Literal
 
@@ -19,7 +17,6 @@ class ErrorOut(BaseModel):
     field: str | None = None
 
 
-# --- auth -------------------------------------------------------------------
 
 
 class LoginIn(BaseModel):
@@ -45,8 +42,6 @@ class OkOut(BaseModel):
     ok: bool = True
 
 
-# --- turnos -----------------------------------------------------------------
-
 
 class ShiftOut(BaseModel):
     code: ShiftCode
@@ -55,8 +50,6 @@ class ShiftOut(BaseModel):
     end_time: time
     enabled: bool
 
-
-# --- kiosko -----------------------------------------------------------------
 
 
 class KioskStateOut(BaseModel):
@@ -82,7 +75,7 @@ class RegisterIn(BaseModel):
 
 
 class VisitorIn(BaseModel):
-    # Se acepta cualquier cadena de dígitos: un PIN mal capturado cuenta como intento fallido.
+
     pin: str = Field(pattern=r"^[0-9]{1,12}$")
     visitor_name: str | None = Field(default=None, max_length=120)
 
@@ -121,7 +114,6 @@ class PrintFailedIn(BaseModel):
     error: str = Field(min_length=1, max_length=300)
 
 
-# --- dispositivos -----------------------------------------------------------
 
 
 class DeviceIn(BaseModel):
@@ -145,7 +137,6 @@ class DeviceCreatedOut(BaseModel):
     token: str = Field(description="Se muestra una sola vez; en BD solo queda su hash.")
 
 
-# --- registros y reportes ---------------------------------------------------
 
 
 class RecordOut(ORM):
@@ -198,7 +189,6 @@ class DashboardOut(BaseModel):
     devices: list[DeviceStatusOut]
 
 
-# --- empleados ---------------------------------------------------------------
 
 EmployeeStatus = Literal["ACTIVE", "INACTIVE"]
 
@@ -271,7 +261,6 @@ class ImportResultOut(BaseModel):
     errors: list[ImportRowOut]
 
 
-# --- reimpresión -------------------------------------------------------------
 
 PrintJobStatus = Literal["PENDING", "SENT", "PRINTED", "ERROR"]
 

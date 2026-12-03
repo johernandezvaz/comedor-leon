@@ -1,10 +1,3 @@
-"""Reporte del comedor en Excel (.xlsx) con openpyxl.
-
-Hojas: Resumen (encabezado con logo, rango, fecha de generación, filtros y totales),
-Por fecha (una fila por día) y Por empleado (detalle de cada registro; visitantes como VISITANTE).
-Las fechas y horas se guardan como valores de Excel con formato DD/MM/YYYY y hh:mm AM/PM.
-"""
-
 import io
 import struct
 from dataclasses import dataclass, field
@@ -20,7 +13,6 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from app.services.reports import DayTotals, RecordRow
 
-# Colores de design/DESIGN.md (en el Excel no hay Tailwind; mismos valores que el preset).
 PRIMARY = "0E254E"
 ON_PRIMARY = "FFFFFF"
 INK = "111827"
@@ -46,7 +38,7 @@ class ReportMeta:
     company_title: str
     date_from: date
     date_to: date
-    generated_at: datetime  # con zona
+    generated_at: datetime 
     generated_by: str
     filters: list[tuple[str, str]] = field(default_factory=list)
     logo_png: bytes | None = None
@@ -65,8 +57,6 @@ def _dt(value: datetime) -> str:
     return f"{_d(value)} {hour}"
 
 
-# --- logo sin Pillow ------------------------------------------------------------
-
 
 def png_size(data: bytes) -> tuple[int, int]:
     """Ancho y alto de un PNG leyendo su cabecera IHDR."""
@@ -77,9 +67,8 @@ def png_size(data: bytes) -> tuple[int, int]:
 
 
 class PngImage(Image):
-    """Imagen PNG para openpyxl sin depender de Pillow: se incrusta el archivo tal cual."""
 
-    # No llama a super().__init__: ese constructor abre la imagen con Pillow.
+
     def __init__(self, data: bytes, height_px: int) -> None:
         w, h = png_size(data)
         self.ref = io.BytesIO(data)
@@ -99,10 +88,8 @@ def load_logo(path: Path) -> bytes | None:
         png_size(data)
         return data
     except (OSError, ValueError):
-        return None  # el reporte sale igual, sin logo
+        return None  
 
-
-# --- utilidades de formato ---------------------------------------------------------
 
 
 def _band(ws: Worksheet, meta: ReportMeta, title: str, last_col: int) -> int:
@@ -154,14 +141,13 @@ def _print_setup(ws: Worksheet, header_row: int | None, landscape: bool) -> None
     ws.page_setup.fitToHeight = 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     if header_row is not None:
-        ws.print_title_rows = f"{header_row}:{header_row}"  # encabezado en cada hoja impresa
+        ws.print_title_rows = f"{header_row}:{header_row}" 
     ws.print_options.horizontalCentered = True
     ws.page_margins.left = ws.page_margins.right = 0.4
     ws.oddFooter.right.text = "Página &P de &N"
     ws.oddFooter.right.size = 8
 
 
-# --- hojas ----------------------------------------------------------------------
 
 
 def _summary_sheet(ws: Worksheet, meta: ReportMeta, days: list[DayTotals], totals: DayTotals, n_rows: int) -> None:
@@ -293,7 +279,7 @@ def _by_employee_sheet(ws: Worksheet, meta: ReportMeta, rows: list[RecordRow], t
 def build_workbook(
     meta: ReportMeta, days: list[DayTotals], totals: DayTotals, rows: list[RecordRow], tz: ZoneInfo
 ) -> bytes:
-    """Arma el libro completo. Es CPU puro: el endpoint lo corre en un hilo aparte."""
+    
     wb = Workbook()
     summary = wb.active
     assert summary is not None

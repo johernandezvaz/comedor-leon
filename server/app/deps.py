@@ -1,5 +1,3 @@
-"""Dependencias de autenticación: sesión web (cookie) y dispositivo del kiosko (Bearer)."""
-
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Annotated
@@ -38,7 +36,7 @@ async def get_auth(request: Request, db: DB, clock: ClockDep) -> AuthContext:
     return AuthContext(admin=sess.admin, session=sess, token=token)
 
 
-def require(*roles: str, allow_must_change: bool = False):  # type: ignore[no-untyped-def]
+def require(*roles: str, allow_must_change: bool = False): 
     async def dep(ctx: Annotated[AuthContext, Depends(get_auth)]) -> AuthContext:
         if ctx.admin.must_change_credentials and not allow_must_change:
             raise HTTPException(status.HTTP_403_FORBIDDEN, MUST_CHANGE)

@@ -1,9 +1,3 @@
-"""SSE: /api/events (dashboard web) y /api/kiosk/events (tablet).
-
-Qué evento ve cada cliente se decide en funciones puras (web_event / kiosk_event) para probarlas.
-Los SSE no extienden la sesión web: cada 30 s sin eventos se revisa que siga viva.
-"""
-
 import asyncio
 import json
 from collections.abc import AsyncIterator
@@ -34,7 +28,6 @@ def web_event(ev: Event) -> tuple[str, dict[str, Any]] | None:
 
 
 def kiosk_event(device_id: int, ev: Event) -> tuple[str, dict[str, Any]] | None:
-    """Traduce un evento del bus a lo que le interesa a UNA tablet (None = no le corresponde)."""
     name, data = ev.get("event"), ev.get("data") or {}
     if name == "print_job_created" and data.get("device_id") == device_id:
         return "print_job", {"id": data["id"]}
@@ -53,8 +46,8 @@ async def _stream(
     request: Request,
     bus: EventBus,
     initial: list[tuple[str, dict[str, Any]]],
-    translate,  # type: ignore[no-untyped-def]
-    still_valid,  # type: ignore[no-untyped-def]
+    translate,  
+    still_valid,
     closing_events: set[str],
 ) -> AsyncIterator[dict[str, str]]:
     queue = await bus.subscribe()
@@ -82,9 +75,9 @@ async def _stream(
 
 @router.get("/api/events", response_class=EventSourceResponse)
 async def web_events(request: Request, ctx: Viewer, db: DB) -> EventSourceResponse:
-    # Lo que se use del admin se lee ANTES del rollback (que expira los objetos de la sesión).
+
     role = ctx.admin.role
-    # Libera la conexión de BD de la dependencia: el stream puede durar horas.
+
     await db.rollback()
     maker = request.app.state.sessionmaker
     clock: Clock = request.app.state.clock
@@ -102,7 +95,7 @@ async def web_events(request: Request, ctx: Viewer, db: DB) -> EventSourceRespon
 @router.get("/api/kiosk/events", response_class=EventSourceResponse, tags=["kiosk"])
 async def kiosk_events(request: Request, dev: KioskDevice, db: DB) -> EventSourceResponse:
     device_id = dev.id
-    # Al (re)conectar se reenvían las reimpresiones que la tablet no confirmó.
+    
     initial: list[tuple[str, dict[str, Any]]] = [("hello", {"device_id": device_id})]
     initial += [("print_job", {"id": job_id}) for job_id in await pending_for_device(db, device_id)]
     await db.rollback()

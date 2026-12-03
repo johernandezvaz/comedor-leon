@@ -1,5 +1,3 @@
-"""Modelos de la base de datos (PostgreSQL). La migración inicial está en alembic/versions."""
-
 from datetime import date, datetime, time
 from typing import Any
 
@@ -77,7 +75,7 @@ class Admin(Base):
 
 
 class AdminSession(Base):
-    """Sesión web. El id es el SHA-256 del token de la cookie (el token no se guarda)."""
+
 
     __tablename__ = "sessions"
     __table_args__ = (Index("ix_sessions_admin", "admin_id"),)
@@ -95,7 +93,7 @@ class AdminSession(Base):
 
 
 class Device(Base):
-    """Tablet del kiosko. Se autentica con un token Bearer (se guarda solo su SHA-256)."""
+
 
     __tablename__ = "devices"
     __table_args__ = (
@@ -142,7 +140,7 @@ class MealRecord(Base):
             " OR (type = 'VISITOR' AND authorized_by IS NOT NULL AND employee_id IS NULL)",
             name="meal_type_fields",
         ),
-        # Un empleado: un registro por turno y fecha. La garantía real está aquí, no solo en código.
+
         Index(
             "uq_meal_employee_shift_day",
             "employee_id",
@@ -160,7 +158,7 @@ class MealRecord(Base):
     folio: Mapped[str] = mapped_column(String(12), unique=True, nullable=False)
     type: Mapped[str] = mapped_column(String(10), nullable=False)
     employee_id: Mapped[int | None] = mapped_column(ForeignKey("employees.id", ondelete="RESTRICT"))
-    # Snapshots: los reportes históricos no cambian si se edita el empleado.
+    
     employee_number_snapshot: Mapped[str | None] = mapped_column(String(8))
     name_snapshot: Mapped[str | None] = mapped_column(String(160))
     department_snapshot: Mapped[str | None] = mapped_column(String(100))

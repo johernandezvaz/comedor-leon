@@ -1,5 +1,3 @@
-"""Cabeceras de seguridad y protección CSRF para mutaciones."""
-
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -22,8 +20,7 @@ CSP = (
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        # Mutaciones de la API web exigen X-Requested-With (las cookies SameSite=Strict
-        # ya bloquean CSRF entre sitios; esto cubre además formularios simples).
+        
         if (
             request.method not in SAFE_METHODS
             and request.url.path.startswith("/api/")

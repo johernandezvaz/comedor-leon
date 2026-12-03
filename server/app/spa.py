@@ -1,5 +1,3 @@
-"""Sirve el build estático de la administración con fallback a index.html."""
-
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException

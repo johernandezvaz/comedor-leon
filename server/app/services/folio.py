@@ -1,5 +1,3 @@
-"""Folio YYYYMMDD + consecutivo diario de 4 dígitos, compartido por empleados y visitantes."""
-
 from datetime import date
 
 from sqlalchemy import text

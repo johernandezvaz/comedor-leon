@@ -1,5 +1,3 @@
-"""API de la tablet (token Bearer del dispositivo)."""
-
 from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,7 +27,7 @@ router = APIRouter(prefix="/api/kiosk", tags=["kiosk"])
 def _shift_out(s: ShiftWindow | None) -> ShiftOut | None:
     if s is None:
         return None
-    return ShiftOut(code=s.code, label=s.label, start_time=s.start, end_time=s.end, enabled=s.enabled)  # type: ignore[arg-type]
+    return ShiftOut(code=s.code, label=s.label, start_time=s.start, end_time=s.end, enabled=s.enabled)  
 
 
 async def _state(db: AsyncSession, clock: Clock, dev: Device) -> KioskStateOut:

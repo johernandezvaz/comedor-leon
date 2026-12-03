@@ -1,5 +1,3 @@
-"""Alta y edición de empleados. La baja es lógica (INACTIVE), nunca DELETE."""
-
 import re
 from dataclasses import dataclass
 
@@ -14,7 +12,7 @@ _DIGITS = re.compile(r"^[0-9]{1,8}$")
 
 
 def normalize_employee_number(raw: str) -> str:
-    """'00123' → '123'. Lanza ValidationFailed si no son 1–8 dígitos o es cero."""
+
     value = raw.strip()
     if not _DIGITS.fullmatch(value):
         raise ValidationFailed("El número de empleado debe tener de 1 a 8 dígitos.", field="employee_number")
@@ -32,7 +30,7 @@ class EmployeeInput:
 
 
 async def _visitor_number(db: AsyncSession) -> str:
-    from app.services import settings_store  # evita import circular
+    from app.services import settings_store 
 
     return str(await settings_store.get(db, "visitor_number"))
 
@@ -109,9 +107,9 @@ async def departments(db: AsyncSession) -> list[str]:
 
 @dataclass
 class EmployeeQuery:
-    q: str | None = None  # número (prefijo) o parte del nombre
+    q: str | None = None 
     department: str | None = None
-    status: str | None = None  # ACTIVE | INACTIVE
+    status: str | None = None 
 
 
 async def search(db: AsyncSession, f: EmployeeQuery, limit: int, offset: int) -> tuple[list[Employee], int]:
@@ -128,7 +126,7 @@ async def search(db: AsyncSession, f: EmployeeQuery, limit: int, offset: int) ->
     if f.status:
         stmt = stmt.where(Employee.status == f.status)
     total = await db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    # Orden numérico: '99' antes que '100'.
+
     rows = await db.scalars(
         stmt.order_by(func.length(Employee.employee_number), Employee.employee_number).limit(limit).offset(offset)
     )

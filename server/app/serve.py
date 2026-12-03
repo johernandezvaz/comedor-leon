@@ -1,10 +1,3 @@
-"""Arranca uvicorn con la configuración de Settings.
-
-Usar `python -m app.serve` en lugar de `uvicorn app.main:app` directamente: en Windows,
-uvicorn con un solo worker usa ProactorEventLoop, que psycopg async no soporta.
-Aquí se fuerza SelectorEventLoop en todas las plataformas.
-"""
-
 import argparse
 import asyncio
 import uvicorn
@@ -13,8 +6,7 @@ from app.config import get_settings
 
 
 def selector_loop() -> asyncio.AbstractEventLoop:
-    """Fábrica de loop para uvicorn (`loop="app.serve:selector_loop"`): uvicorn la llama
-    directamente para crear el loop, en cada worker."""
+    
     return asyncio.SelectorEventLoop()
 
 

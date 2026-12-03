@@ -1,10 +1,3 @@
-"""Datos iniciales: `python -m app.seed` (idempotente).
-
-- Siempre: turnos default, ajustes default y el admin inicial (admin / admin123 / PIN 1234,
-  con cambio obligatorio en el primer login) si todavía no hay administradores.
-- Solo si ENV=development: 30 empleados de prueba (si la tabla está vacía).
-"""
-
 import asyncio
 from datetime import datetime
 
@@ -58,7 +51,7 @@ async def seed_dev_employees(db: AsyncSession, now: datetime) -> int:
             Employee(
                 employee_number=str(1001 + i), full_name=name,
                 department=DEV_DEPARTMENTS[i % len(DEV_DEPARTMENTS)],
-                # Algunos inactivos para probar el rechazo en el kiosko.
+                
                 status="INACTIVE" if i in (7, 21) else "ACTIVE",
                 created_at=now, updated_at=now,
             )
@@ -81,5 +74,5 @@ async def run(settings: Settings) -> None:
 
 
 if __name__ == "__main__":
-    # SelectorEventLoop: psycopg async no funciona con el ProactorEventLoop de Windows.
+
     asyncio.run(run(get_settings()), loop_factory=asyncio.SelectorEventLoop)

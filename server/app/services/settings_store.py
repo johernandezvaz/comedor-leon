@@ -1,5 +1,3 @@
-"""Ajustes globales en la tabla settings (clave → JSON)."""
-
 from typing import Any
 
 from sqlalchemy import select
@@ -30,7 +28,7 @@ async def get(db: AsyncSession, key: str) -> Any:
 
 
 async def update(db: AsyncSession, changes: dict[str, Any]) -> dict[str, Any]:
-    """Valida y guarda cambios. El número de visitante no puede ser de un empleado."""
+    
     clean: dict[str, Any] = {}
     for key, value in changes.items():
         if key not in DEFAULTS:
