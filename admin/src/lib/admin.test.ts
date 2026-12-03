@@ -49,7 +49,7 @@ describe('importación', () => {
       rows: [row(2, 'NEW'), row(3, 'UNCHANGED'), row(4, 'ERROR'), row(5, 'UPDATE'), row(7, 'ERROR')],
       summary: { new: 1, update: 1, unchanged: 1, error: 2 }
     }
-    // Al confirmar, la fila 5 ya no era válida (cambió la BD entre vista previa y confirmación).
+
     const result = { summary: { new: 1, update: 0, unchanged: 0, error: 1 }, errors: [row(5, 'ERROR')] }
     expect(finalSummary(preview, result)).toEqual({
       summary: { new: 1, update: 0, unchanged: 1, error: 3 },
@@ -69,7 +69,7 @@ describe('reimpresión', () => {
     jobs = applyJobEvent(jobs, { id: 5, record_id: 10, status: 'PENDING', error: null })
     jobs = applyJobEvent(jobs, { id: 5, record_id: 10, status: 'SENT', error: null })
     expect(jobs.get(10)?.status).toBe('SENT')
-    // Un evento atrasado de un trabajo anterior no pisa el actual.
+    
     const same = applyJobEvent(jobs, { id: 4, record_id: 10, status: 'ERROR', error: 'x' })
     expect(same).toBe(jobs)
     jobs = applyJobEvent(jobs, { id: 5, record_id: 10, status: 'ERROR', error: 'Sin papel' })

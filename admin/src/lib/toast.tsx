@@ -1,4 +1,3 @@
-/** Toasts: esquina inferior derecha, franja semántica de 4px, sombra nivel 2, 4 s (DESIGN.md › Toasts). */
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 

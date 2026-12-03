@@ -25,7 +25,6 @@ export const ROLE_LABEL: Record<Schemas['MeOut']['role'], string> = {
   VIEWER: 'Consulta'
 }
 
-/** "Mostrando 1–50 de 1,284" (DESIGN.md › Tablas). */
 export function paginationLabel(offset: number, count: number, total: number): string {
   const fmt = new Intl.NumberFormat('es-MX')
   if (total === 0 || count === 0) return 'Sin resultados'

@@ -1,13 +1,9 @@
-/**
- * Cliente del API de FastAPI. Misma origen, cookie httpOnly de sesión.
- * Toda mutación lleva X-Requested-With (el servidor la exige como defensa CSRF).
- */
 import type { Schemas } from '@comedor/api-types'
 
 export type { Schemas }
 
 export const MUST_CHANGE = 'MUST_CHANGE_CREDENTIALS'
-/** Se emite en `window` cuando el servidor responde 401 (sesión expirada). */
+
 export const UNAUTHORIZED_EVENT = 'comedor:unauthorized'
 
 export class ApiError extends Error {
@@ -27,7 +23,6 @@ export interface RequestOptions {
   query?: Query
   body?: unknown
   form?: FormData
-  /** No avisar a la app de un 401 (login, comprobación inicial). */
   quiet401?: boolean
   signal?: AbortSignal
 }
@@ -42,14 +37,13 @@ export function buildUrl(path: string, query?: Query): string {
   return qs ? `${path}?${qs}` : path
 }
 
-/** Extrae un mensaje legible de las respuestas de error de FastAPI. */
 export function errorFromBody(status: number, body: unknown): ApiError {
   if (body && typeof body === 'object' && 'detail' in body) {
     const { detail, field } = body as { detail: unknown; field?: unknown }
     if (typeof detail === 'string') {
       return new ApiError(detail, status, typeof field === 'string' ? field : null)
     }
-    // Error de validación de Pydantic: lista de {loc, msg}.
+
     if (Array.isArray(detail) && detail.length > 0) {
       const first = detail[0] as { loc?: unknown[]; msg?: string }
       const loc = Array.isArray(first.loc) ? first.loc : []
@@ -99,4 +93,42 @@ export const api = {
   post: <T>(path: string, body?: unknown, opts?: RequestOptions) => request<T>('POST', path, { ...opts, body }),
   put: <T>(path: string, body?: unknown, opts?: RequestOptions) => request<T>('PUT', path, { ...opts, body }),
   upload: <T>(path: string, form: FormData) => request<T>('POST', path, { form })
+}
+
+export function filenameFromDisposition(header: string | null, fallback: string): string {
+  if (!header) return fallback
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(header)
+  if (star?.[1]) {
+    try {
+      return decodeURIComponent(star[1].trim())
+    } catch {
+      
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(header)
+  return plain?.[1]?.trim() || fallback
+}
+
+export async function download(path: string, query: Query, fallbackName: string): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch(buildUrl(path, query), { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+  } catch {
+    throw new ApiError('No hay conexión con el servidor.', 0)
+  }
+  if (!res.ok) {
+    const data: unknown = await res.json().catch(() => null)
+    if (res.status === 401) window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT))
+    throw errorFromBody(res.status, data)
+  }
+  const name = filenameFromDisposition(res.headers.get('content-disposition'), fallbackName)
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  return name
 }

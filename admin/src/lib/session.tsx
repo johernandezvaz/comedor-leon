@@ -6,7 +6,6 @@ type Me = Schemas['MeOut']
 
 interface SessionValue {
   me: Me | null
-  /** Mensaje para la pantalla de login (p. ej. sesión expirada). */
   notice: string | null
   login(username: string, password: string): Promise<void>
   logout(): Promise<void>

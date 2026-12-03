@@ -10,7 +10,6 @@ export const ACTION_LABEL: Record<ImportRow['action'], string> = {
   ERROR: 'Con error'
 }
 
-/** "3 nuevos / 1 actualizado / 2 con error" (+ sin cambios si hay). */
 export function summaryText(s: ImportSummary): string {
   const fmt = (n: number) => new Intl.NumberFormat('es-MX').format(n)
   const parts = [
@@ -22,17 +21,12 @@ export function summaryText(s: ImportSummary): string {
   return parts.join(' / ')
 }
 
-/** Filas que se envían a confirmar: solo las que cambian algo. */
 export function rowsToApply(rows: ImportRow[]): Schemas['ImportRowIn'][] {
   return rows
     .filter((r) => r.action === 'NEW' || r.action === 'UPDATE')
     .map(({ row, employee_number, full_name, department }) => ({ row, employee_number, full_name, department }))
 }
 
-/**
- * Resumen final del archivo completo: a la confirmación solo viajan las filas que cambian,
- * así que los errores y "sin cambios" de la vista previa se suman a lo que respondió el servidor.
- */
 export function finalSummary(
   preview: { rows: ImportRow[]; summary: ImportSummary },
   result: { summary: ImportSummary; errors: ImportRow[] }

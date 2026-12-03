@@ -1,7 +1,3 @@
-/**
- * Router mínimo sobre history.pushState (el servidor devuelve index.html para cualquier ruta).
- * Suficiente para 7 páginas sin agregar dependencias.
- */
 import { useEffect, useState } from 'react'
 
 const NAVIGATE_EVENT = 'comedor:navigate'

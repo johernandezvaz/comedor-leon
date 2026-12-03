@@ -1,7 +1,3 @@
-/**
- * Importación de empleados en 3 pasos: elegir archivo → vista previa → resultado.
- * El servidor clasifica las filas; al confirmar las vuelve a validar.
- */
 import { CircleAlert, CircleCheck, FileSpreadsheet, FileUp, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { api, ApiError, type Schemas } from '../lib/api'

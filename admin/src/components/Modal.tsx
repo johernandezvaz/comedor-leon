@@ -1,4 +1,3 @@
-/** Modal: 480–640px, overlay marino al 50 %, sombra nivel 3, acciones a la derecha. */
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -9,7 +8,6 @@ interface ModalProps {
   children: ReactNode
   footer?: ReactNode
   size?: 'sm' | 'lg'
-  /** Franja superior de color (p. ej. border-t-semantic-error para confirmaciones de baja). */
   accent?: string
 }
 
@@ -30,7 +28,7 @@ export function Modal({ title, onClose, children, footer, size = 'sm', accent }:
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeRef.current()
       if (e.key === 'Tab' && panel.current) {
-        // Mantiene el foco dentro del modal.
+        
         const items = panel.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex="0"]'
         )

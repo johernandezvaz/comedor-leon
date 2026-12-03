@@ -1,8 +1,9 @@
-import { formatDate, formatInt, formatTime, isoToDisplayDate } from '@comedor/shared'
+import { formatDate, formatTime, isoToDisplayDate } from '@comedor/shared'
 import { CircleAlert, Printer, Tablet } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ShiftBadge, VisitorBadge } from '../components/Badges'
 import { Page } from '../components/Layout'
+import { StatCard, visitorsCaption } from '../components/StatCard'
 import { Card, Dot, EmptyRow, ErrorBanner, Spinner, TD, TH, TR } from '../components/ui'
 import { api, ApiError, type Schemas } from '../lib/api'
 import { useServerEvents } from '../lib/useServerEvents'
@@ -10,7 +11,6 @@ import { useServerEvents } from '../lib/useServerEvents'
 type Summary = Schemas['DashboardOut']
 type Device = Schemas['DeviceStatusOut']
 
-/** Estado de tablets e impresoras: el heartbeat no emite eventos, así que se consulta cada 15 s. */
 const POLL_MS = 15_000
 
 export function DashboardPage() {
@@ -23,7 +23,7 @@ export function DashboardPage() {
   const load = useCallback(async () => {
     try {
       const next = await api.get<Summary>('/api/dashboard/summary')
-      // Resalta brevemente los registros que acaban de llegar.
+
       const ids = next.recent.map((r) => r.id)
       if (known.current.size > 0) {
         const added = ids.filter((id) => !known.current.has(id))
@@ -40,7 +40,6 @@ export function DashboardPage() {
     }
   }, [])
 
-  // Varios eventos seguidos → una sola recarga.
   const scheduleLoad = useCallback(() => {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => void load(), 300)
@@ -84,7 +83,7 @@ export function DashboardPage() {
         <>
           <div className="grid grid-cols-2 gap-lg xl:grid-cols-4">
             <StatCard label="Total del día" value={data.today.total} stripe="border-l-primary"
-              caption={`de ellos, ${formatInt(data.today.visitors)} ${data.today.visitors === 1 ? 'visitante' : 'visitantes'}`} />
+              caption={visitorsCaption(data.today.visitors)} />
             <StatCard label="Desayunos" value={data.today.desayuno} stripe="border-l-shift-desayuno" />
             <StatCard label="Comidas" value={data.today.comida} stripe="border-l-shift-comida" />
             <StatCard label="Cenas" value={data.today.cena} stripe="border-l-shift-cena" />
@@ -103,15 +102,6 @@ export function DashboardPage() {
   )
 }
 
-function StatCard({ label, value, stripe, caption }: { label: string; value: number; stripe: string; caption?: string }) {
-  return (
-    <div className={`rounded-lg border border-l-4 border-hairline bg-canvas p-xl shadow-level-1 ${stripe}`}>
-      <p className="text-micro-cap uppercase text-ink-mute">{label}</p>
-      <p className="mt-sm font-mono text-display-md text-primary">{formatInt(value)}</p>
-      {caption && <p className="mt-xs text-caption text-ink-mute">{caption}</p>}
-    </div>
-  )
-}
 
 function RecentTable({ rows, fresh }: { rows: Schemas['RecordOut'][]; fresh: Set<number> }) {
   return (

@@ -1,4 +1,3 @@
-/** Captura de fecha DD/MM/AAAA (los <input type="date"> muestran el formato del navegador). */
 import { displayToIsoDate, isoToDisplayDate, maskDateInput } from '@comedor/shared'
 import { useEffect, useId, useState } from 'react'
 import { FieldShell, inputClass } from './ui'
@@ -18,7 +17,7 @@ export function DateField({ label, value, onChange, error, className }: Props) {
   const [invalid, setInvalid] = useState(false)
 
   useEffect(() => {
-    // Sincroniza si el valor cambia desde fuera (p. ej. "Hoy").
+    
     if (displayToIsoDate(text) !== value) setText(isoToDisplayDate(value))
   }, [value])
 

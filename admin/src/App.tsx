@@ -9,11 +9,13 @@ import { DashboardPage } from './pages/DashboardPage'
 import { EmployeesPage } from './pages/EmployeesPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecordsPage } from './pages/RecordsPage'
+import { ReportsPage } from './pages/ReportsPage'
 
 const PAGES: Record<string, () => JSX.Element> = {
   '/': DashboardPage,
   '/empleados': EmployeesPage,
-  '/registros': RecordsPage
+  '/registros': RecordsPage,
+  '/reportes': ReportsPage
 }
 
 function Shell() {
@@ -23,7 +25,7 @@ function Shell() {
   const allowed = item && (!item.adminOnly || isAdmin)
 
   useEffect(() => {
-    // Rutas desconocidas o sin permiso → Dashboard.
+    
     if (me && !me.must_change_credentials && !allowed) navigate('/')
   }, [me, allowed])
 

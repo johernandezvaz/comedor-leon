@@ -29,7 +29,6 @@ export function EmployeeForm({ employee, departments, onClose, onSaved }: Props)
   const [busy, setBusy] = useState(false)
   const number = useDebounced(form.employee_number, 300)
 
-  // Validación del número en tiempo real (el servidor vuelve a validar al guardar).
   useEffect(() => {
     setCheck(null)
     if (!number || (employee && number === employee.employee_number)) return

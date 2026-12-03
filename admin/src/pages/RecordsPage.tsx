@@ -1,16 +1,14 @@
-import { addDaysIso, formatDate, formatTime, plantTodayIso } from '@comedor/shared'
+import { formatDate, formatTime } from '@comedor/shared'
 import { CircleAlert, CircleCheck, LoaderCircle, Printer, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ShiftBadge, VisitorBadge } from '../components/Badges'
-import { DateField } from '../components/DateField'
 import { Page } from '../components/Layout'
-import { Button, Card, EmptyRow, ErrorBanner, Pagination, SelectField, Spinner, TD, TextField, TH, TR } from '../components/ui'
+import { RecordFiltersCard, useRecordFilters } from '../components/RecordFilters'
+import { Button, Card, EmptyRow, ErrorBanner, Pagination, Spinner, TD, TH, TR } from '../components/ui'
 import { api, ApiError, type Schemas } from '../lib/api'
-import { SHIFT_LABEL } from '../lib/labels'
 import { applyJobEvent, isFinal, JOB_LABEL, type JobState } from '../lib/printJobs'
 import { useSession } from '../lib/session'
 import { useToast } from '../lib/toast'
-import { useDebounced } from '../lib/useDebounced'
 import { useServerEvents } from '../lib/useServerEvents'
 
 type Record_ = Schemas['RecordOut']
@@ -21,57 +19,33 @@ const LIMIT = 50
 export function RecordsPage() {
   const { isAdmin } = useSession()
   const toast = useToast()
-  const today = plantTodayIso()
-  const [dateFrom, setDateFrom] = useState(today)
-  const [dateTo, setDateTo] = useState(today)
-  const [number, setNumber] = useState('')
-  const [department, setDepartment] = useState('')
-  const [shift, setShift] = useState('')
-  const [type, setType] = useState('')
+  const filters = useRecordFilters('today')
+  const { query, rangeError } = filters
   const [offset, setOffset] = useState(0)
-  const [departments, setDepartments] = useState<string[]>([])
   const [data, setData] = useState<PageData | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [rangeError, setRangeError] = useState<string | null>(null)
+  const [serverRangeError, setServerRangeError] = useState<string | null>(null)
   const [jobs, setJobs] = useState<Map<number, JobState>>(new Map())
   const [sending, setSending] = useState<number | null>(null)
-  const debouncedNumber = useDebounced(number, 300)
   const reload = useRef<number | undefined>(undefined)
 
-  useEffect(() => {
-    api.get<string[]>('/api/departments').then(setDepartments).catch(() => undefined)
-  }, [])
-
   const load = useCallback(async () => {
-    if (dateTo < dateFrom) {
-      setRangeError('La fecha final es anterior a la inicial.')
-      return
-    }
-    setRangeError(null)
+    if (rangeError) return
     try {
       const page = await api.get<PageData>('/api/reports/by-employee', {
-        query: {
-          date_from: dateFrom,
-          date_to: dateTo,
-          employee_number: debouncedNumber,
-          department,
-          shift_code: shift,
-          type,
-          limit: LIMIT,
-          offset,
-          newest_first: true
-        }
+        query: { ...query, limit: LIMIT, offset, newest_first: true }
       })
       setData(page)
       setError(null)
+      setServerRangeError(null)
     } catch (err) {
-      if (err instanceof ApiError && err.field === 'date_to') setRangeError(err.message)
+      if (err instanceof ApiError && err.field === 'date_to') setServerRangeError(err.message)
       else setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los registros.')
     }
-  }, [dateFrom, dateTo, debouncedNumber, department, shift, type, offset])
+  }, [query, rangeError, offset])
 
   useEffect(() => void load(), [load])
-  useEffect(() => setOffset(0), [dateFrom, dateTo, debouncedNumber, department, shift, type])
+  useEffect(() => setOffset(0), [query])
 
   useServerEvents((name, payload) => {
     if (name === 'print_job_created' || name === 'print_job_updated') {
@@ -83,7 +57,6 @@ export function RecordsPage() {
     }
   })
 
-  // Si el SSE se cayó mientras había reimpresiones en curso, se consulta su estado.
   useEffect(() => {
     const pending = [...jobs.entries()].filter(([, j]) => !isFinal(j.status))
     if (pending.length === 0) return
@@ -111,7 +84,6 @@ export function RecordsPage() {
     }
   }
 
-  // Avisos cuando un trabajo termina.
   const announced = useRef<Set<number>>(new Set())
   useEffect(() => {
     for (const j of jobs.values()) {
@@ -122,42 +94,11 @@ export function RecordsPage() {
     }
   }, [jobs, toast])
 
-  const setToday = () => {
-    setDateFrom(today)
-    setDateTo(today)
-  }
-  const setLastDays = (n: number) => {
-    setDateFrom(addDaysIso(today, -(n - 1)))
-    setDateTo(today)
-  }
-
   const cols = isAdmin ? 9 : 8
 
   return (
     <Page title="Registros">
-      <Card>
-        <div className="grid grid-cols-2 gap-lg md:grid-cols-3 admin-wide:grid-cols-6">
-          <DateField label="Fecha inicial" value={dateFrom} onChange={setDateFrom} />
-          <DateField label="Fecha final" value={dateTo} onChange={setDateTo} error={rangeError} />
-          <TextField label="Número de empleado" inputMode="numeric" value={number} placeholder="Todos"
-            onChange={(e) => setNumber(e.target.value.replace(/\D/g, '').slice(0, 8))} className="font-mono text-mono-data" />
-          <SelectField label="Departamento" value={department} onChange={(e) => setDepartment(e.target.value)}
-            options={[{ value: '', label: 'Todos' }, ...departments.map((d) => ({ value: d, label: d }))]} />
-          <SelectField label="Turno" value={shift} onChange={(e) => setShift(e.target.value)}
-            options={[{ value: '', label: 'Todos' }, ...Object.entries(SHIFT_LABEL).map(([value, label]) => ({ value, label }))]} />
-          <SelectField label="Tipo" value={type} onChange={(e) => setType(e.target.value)}
-            options={[
-              { value: '', label: 'Todos' },
-              { value: 'EMPLOYEE', label: 'Empleados' },
-              { value: 'VISITOR', label: 'Visitantes' }
-            ]} />
-        </div>
-        <div className="mt-md flex gap-sm">
-          <Button size="sm" variant="ghost" onClick={setToday}>Hoy</Button>
-          <Button size="sm" variant="ghost" onClick={() => setLastDays(7)}>Últimos 7 días</Button>
-          <Button size="sm" variant="ghost" onClick={() => setLastDays(30)}>Últimos 30 días</Button>
-        </div>
-      </Card>
+      <RecordFiltersCard filters={filters} error={serverRangeError} />
 
       {error && (
         <ErrorBanner>

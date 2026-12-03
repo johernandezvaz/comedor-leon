@@ -1,7 +1,6 @@
 import logoUrl from '@brand/safe-demo_logo-blc-Photoroom.png'
 import type { ReactNode } from 'react'
 
-/** Tarjeta centrada; el logo claro va dentro de una franja marina (DESIGN.md › logo sobre blanco). */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas-steel p-xxl">

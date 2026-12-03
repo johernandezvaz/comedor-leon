@@ -1,7 +1,3 @@
-/**
- * Suscripción al SSE del servidor (/api/events). Un solo EventSource por pestaña,
- * compartido por las páginas; EventSource reconecta solo.
- */
 import { useEffect, useRef, useState } from 'react'
 import { UNAUTHORIZED_EVENT } from './api'
 
@@ -59,7 +55,7 @@ function open(): void {
   })
   es.onerror = () => {
     setLive(false)
-    // Si el servidor rechazó la conexión (401), EventSource no reintenta: se cierra.
+
     if (es.readyState === EventSource.CLOSED) {
       source = null
       window.setTimeout(() => {
@@ -75,7 +71,6 @@ function close(): void {
   setLive(false)
 }
 
-/** Llama a `onEvent` con cada evento; devuelve si la conexión en vivo está activa. */
 export function useServerEvents(onEvent: Listener): boolean {
   const ref = useRef(onEvent)
   ref.current = onEvent
@@ -95,7 +90,6 @@ export function useServerEvents(onEvent: Listener): boolean {
   return isLive
 }
 
-/** Cierra el stream (al cerrar sesión). */
 export function closeServerEvents(): void {
   close()
 }

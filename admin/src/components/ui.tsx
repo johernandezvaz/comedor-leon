@@ -1,4 +1,3 @@
-/** Componentes base de administración (DESIGN.md › Components). Solo tokens del preset. */
 import type { LucideIcon } from 'lucide-react'
 import { ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react'
 import {
@@ -11,7 +10,6 @@ import {
 } from 'react'
 import { paginationLabel } from '../lib/labels'
 
-// --- Botones -----------------------------------------------------------------
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
@@ -44,7 +42,6 @@ export function Button({ variant = 'secondary', icon: Icon, busy, size = 'md', c
   )
 }
 
-// --- Campos ------------------------------------------------------------------
 
 interface FieldShellProps {
   label: string
@@ -131,14 +128,12 @@ export function SelectField({ label, options, shellClassName, className = '', ..
   )
 }
 
-// --- Tarjetas y tablas --------------------------------------------------------
 
 export function Card({ title, actions, children, className = '', flush }: {
   title?: ReactNode
   actions?: ReactNode
   children: ReactNode
   className?: string
-  /** Sin padding interno (para tablas). */
   flush?: boolean
 }) {
   return (
@@ -155,7 +150,7 @@ export function Card({ title, actions, children, className = '', flush }: {
 }
 
 export const TH = 'sticky top-0 z-10 h-table-row bg-canvas-soft px-md text-left text-micro-cap uppercase text-ink-mute'
-/** Celda que puede partir el texto en varias líneas (p. ej. mensajes de error). */
+
 export const TD_WRAP = 'h-table-row px-md text-table-cell text-ink'
 export const TD = `${TD_WRAP} whitespace-nowrap`
 export const TR = 'border-b border-hairline last:border-b-0 hover:bg-canvas-soft'
@@ -193,7 +188,6 @@ export function Pagination({ offset, count, total, limit, onChange }: {
   )
 }
 
-// --- Indicadores -------------------------------------------------------------
 
 export function Dot({ className }: { className: string }) {
   return <span aria-hidden className={`inline-block size-printer-dot shrink-0 rounded-pill ${className}`} />

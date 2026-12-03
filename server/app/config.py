@@ -27,6 +27,9 @@ class Settings(BaseSettings):
 
     # Carpeta con el build de admin/ (pnpm build:admin). Configurable para despliegues.
     static_dir: Path = SERVER_DIR / "app" / "static"
+    # Logo del encabezado del Excel (versión clara, sobre franja marina). Es una copia reducida
+    # de public/safe-demo_logo-blc-Photoroom.png (268×186) para no inflar cada reporte.
+    report_logo_path: Path = SERVER_DIR / "app" / "assets" / "report_logo.png"
 
     time_zone: str = "America/Mexico_City"
     session_idle_minutes: int = 15
