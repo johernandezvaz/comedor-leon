@@ -79,3 +79,55 @@ async def test_revocar_publica_evento(app: FastAPI, client: AsyncClient, kiosk: 
         assert kiosk_event(kiosk.device_id, ev) == ("revoked", {})
     finally:
         app.state.bus.unsubscribe(queue)
+
+
+async def _open_sse(app: FastAPI, path: str, headers: dict[str, str]) -> tuple[int, bytes]:
+    """Abre un SSE con ASGI directo (httpx espera el cuerpo completo) y devuelve el primer evento."""
+    sent: asyncio.Queue[dict] = asyncio.Queue()
+    disconnect = asyncio.Event()
+    first = True
+
+    async def receive() -> dict:
+        nonlocal first
+        if first:
+            first = False
+            return {"type": "http.request", "body": b"", "more_body": False}
+        await disconnect.wait()
+        return {"type": "http.disconnect"}
+
+    async def send(message: dict) -> None:
+        await sent.put(message)
+
+    scope = {
+        "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET",
+        "scheme": "http", "path": path, "raw_path": path.encode(), "query_string": b"", "root_path": "",
+        "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+        "client": ("127.0.0.1", 50000), "server": ("test", 80),
+    }
+    task = asyncio.create_task(app(scope, receive, send))
+    try:
+        start = await asyncio.wait_for(sent.get(), 5)
+        body = b""
+        while start["status"] == 200 and b"\r\n\r\n" not in body and b"\n\n" not in body:
+            body += (await asyncio.wait_for(sent.get(), 5)).get("body", b"")
+        return start["status"], body
+    finally:
+        disconnect.set()
+        task.cancel()
+        try:
+            await task
+        except (asyncio.CancelledError, Exception):
+            pass
+
+
+async def test_sse_web_saluda_con_el_rol(app: FastAPI, client: AsyncClient) -> None:
+    await login(client, JEFE["username"], JEFE["password"])
+    cookie = "; ".join(f"{k}={v}" for k, v in client.cookies.items())
+    status, body = await _open_sse(app, "/api/events", {"cookie": cookie})
+    assert status == 200
+    assert b"event: hello" in body and b'"role": "ADMIN"' in body
+
+
+async def test_sse_web_sin_sesion(app: FastAPI) -> None:
+    status, _ = await _open_sse(app, "/api/events", {})
+    assert status == 401

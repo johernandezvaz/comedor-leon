@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.clock import Clock
@@ -101,5 +101,39 @@ async def set_status(db: AsyncSession, clock: Clock, emp_id: int, active: bool) 
 
 
 async def departments(db: AsyncSession) -> list[str]:
-    rows = await db.scalars(select(Employee.department).distinct().order_by(func.lower(Employee.department)))
+    rows = await db.scalars(
+        select(Employee.department).group_by(Employee.department).order_by(func.lower(Employee.department))
+    )
     return list(rows)
+
+
+@dataclass
+class EmployeeQuery:
+    q: str | None = None  # número (prefijo) o parte del nombre
+    department: str | None = None
+    status: str | None = None  # ACTIVE | INACTIVE
+
+
+async def search(db: AsyncSession, f: EmployeeQuery, limit: int, offset: int) -> tuple[list[Employee], int]:
+    stmt = select(Employee)
+    if f.q:
+        term = " ".join(f.q.split())
+        digits = term.lstrip("0")
+        conds = [Employee.full_name.ilike(f"%{_escape_like(term)}%", escape="\\")]
+        if term.isdigit() and digits:
+            conds.append(Employee.employee_number.startswith(digits, autoescape=True))
+        stmt = stmt.where(or_(*conds))
+    if f.department:
+        stmt = stmt.where(Employee.department == f.department)
+    if f.status:
+        stmt = stmt.where(Employee.status == f.status)
+    total = await db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    # Orden numérico: '99' antes que '100'.
+    rows = await db.scalars(
+        stmt.order_by(func.length(Employee.employee_number), Employee.employee_number).limit(limit).offset(offset)
+    )
+    return list(rows), total
+
+
+def _escape_like(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_")

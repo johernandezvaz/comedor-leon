@@ -182,10 +182,93 @@ class RecordPageOut(BaseModel):
     total: int
 
 
+class DeviceStatusOut(ORM):
+    id: int
+    name: str
+    online: bool = Field(description="Heartbeat recibido en los últimos 30 s.")
+    last_seen_at: datetime | None
+    printer_status: Literal["UNKNOWN", "READY", "ERROR"]
+    printer_detail: str | None
+
+
 class DashboardOut(BaseModel):
     service_date: date
     today: DayTotalsOut
     recent: list[RecordOut]
+    devices: list[DeviceStatusOut]
+
+
+# --- empleados ---------------------------------------------------------------
+
+EmployeeStatus = Literal["ACTIVE", "INACTIVE"]
+
+
+class EmployeeIn(BaseModel):
+    employee_number: str = Field(min_length=1, max_length=8)
+    full_name: str = Field(min_length=1, max_length=160)
+    department: str = Field(min_length=1, max_length=100)
+
+
+class EmployeeOut(ORM):
+    id: int
+    employee_number: str
+    full_name: str
+    department: str
+    status: EmployeeStatus
+    created_at: datetime
+    updated_at: datetime
+
+
+class EmployeePageOut(BaseModel):
+    items: list[EmployeeOut]
+    total: int
+
+
+class NumberCheckOut(BaseModel):
+    available: bool
+    normalized: str | None
+    message: str | None
+
+
+ImportAction = Literal["NEW", "UPDATE", "UNCHANGED", "ERROR"]
+
+
+class ImportRowIn(BaseModel):
+    row: int = Field(ge=1)
+    employee_number: str = Field(max_length=50)
+    full_name: str = Field(max_length=300)
+    department: str = Field(max_length=200)
+
+
+class ImportRowOut(ORM):
+    row: int
+    employee_number: str
+    full_name: str
+    department: str
+    action: ImportAction
+    errors: list[str]
+
+
+class ImportSummaryOut(ORM):
+    new: int
+    update: int
+    unchanged: int
+    error: int
+
+
+class ImportPreviewOut(BaseModel):
+    filename: str
+    rows: list[ImportRowOut]
+    summary: ImportSummaryOut
+
+
+class ImportApplyIn(BaseModel):
+    rows: list[ImportRowIn] = Field(min_length=1, max_length=5000)
+
+
+class ImportResultOut(BaseModel):
+    summary: ImportSummaryOut
+    errors: list[ImportRowOut]
 
 
 # --- reimpresión -------------------------------------------------------------

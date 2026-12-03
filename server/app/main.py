@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, devices, events, health, kiosk, records, reports
+from app.api import auth, devices, employees, events, health, kiosk, records, reports
 from app.clock import Clock, system_clock
 from app.config import Settings, get_settings
 from app.docs import mount_docs
@@ -35,6 +35,10 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None, dat
         redoc_url=None,
         openapi_url="/api/openapi.json" if settings.is_dev else None,
         lifespan=lifespan,
+        # Sin telemetría: FastAPI trae instrumentación OpenTelemetry nativa; se apaga del todo
+        # para que ni FASTAPI_OTEL_AUTO_CONFIGURE ni un proveedor global la enciendan.
+        telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False,
+                   "auto_configure": False},
     )
     app.state.settings = settings
     app.state.clock = clock or system_clock()
@@ -47,7 +51,7 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None, dat
         return JSONResponse({"detail": exc.message, "field": exc.field}, status_code=exc.status_code)
 
     app.add_middleware(SecurityHeadersMiddleware)
-    for module in (health, auth, kiosk, devices, records, reports, events):
+    for module in (health, auth, kiosk, devices, employees, records, reports, events):
         app.include_router(module.router)
 
     if settings.is_dev:

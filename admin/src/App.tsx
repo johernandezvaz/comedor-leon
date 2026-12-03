@@ -1,35 +1,61 @@
-import logoUrl from '@brand/safe-demo_logo-blc-Photoroom.png'
-import { formatDate } from '@comedor/shared'
-import { LayoutDashboard } from 'lucide-react'
+import { useEffect } from 'react'
+import { NAV, Sidebar } from './components/Layout'
+import { Spinner } from './components/ui'
+import { navigate, usePathname } from './lib/router'
+import { SessionProvider, useSession } from './lib/session'
+import { ToastProvider } from './lib/toast'
+import { ChangeCredentialsPage } from './pages/ChangeCredentialsPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { EmployeesPage } from './pages/EmployeesPage'
+import { LoginPage } from './pages/LoginPage'
+import { RecordsPage } from './pages/RecordsPage'
 
-/**
- * Paso 1: solo comprueba que tokens, fuentes, logo y build hacia FastAPI funcionan.
- * El login y el layout completo llegan en el paso 4.
- */
+const PAGES: Record<string, () => JSX.Element> = {
+  '/': DashboardPage,
+  '/empleados': EmployeesPage,
+  '/registros': RecordsPage
+}
+
+function Shell() {
+  const { me, isAdmin } = useSession()
+  const path = usePathname()
+  const item = NAV.find((n) => n.path === path)
+  const allowed = item && (!item.adminOnly || isAdmin)
+
+  useEffect(() => {
+    // Rutas desconocidas o sin permiso → Dashboard.
+    if (me && !me.must_change_credentials && !allowed) navigate('/')
+  }, [me, allowed])
+
+  useEffect(() => {
+    document.title = item ? `${item.label} · Comedor` : 'Comedor — Administración'
+  }, [item])
+
+  if (!me) return <LoginPage />
+  if (me.must_change_credentials) return <ChangeCredentialsPage />
+  const Current = (allowed && PAGES[path]) || DashboardPage
+  return (
+    <div className="flex min-h-screen bg-canvas-steel">
+      <Sidebar current={allowed ? path : '/'} />
+      <Current key={path} />
+    </div>
+  )
+}
+
 export function App() {
   return (
-    <div className="flex min-h-screen">
-      <aside className="flex w-sidebar flex-col bg-primary p-lg text-on-primary">
-        <img src={logoUrl} alt="Safe Demo" className="mb-xxl w-full" />
-        <nav className="text-body-strong">
-          <span className="flex items-center gap-sm rounded-xs bg-primary-deep px-md py-sm">
-            <LayoutDashboard size={16} aria-hidden /> Dashboard
-          </span>
-        </nav>
-      </aside>
-      <div className="flex flex-1 flex-col">
-        <header className="flex h-topbar items-center border-b border-hairline bg-canvas px-xxl">
-          <h1 className="text-heading-lg text-ink">Administración del comedor</h1>
-        </header>
-        <main className="flex-1 p-xxl">
-          <div className="rounded-lg border border-hairline bg-canvas p-xl">
-            <p className="text-micro-cap uppercase text-ink-mute">Estado</p>
-            <p className="mt-sm text-body-md">
-              Esqueleto listo · <span className="font-mono text-mono-data">{formatDate(new Date())}</span>
-            </p>
-          </div>
-        </main>
-      </div>
-    </div>
+    <ToastProvider>
+      <SessionProvider>
+        {(status) =>
+          status === 'loading' ? (
+            <div className="flex min-h-screen items-center justify-center bg-canvas-steel">
+              <Spinner />
+            </div>
+          ) : (
+            <Shell />
+          )
+        }
+      </SessionProvider>
+    </ToastProvider>
   )
 }

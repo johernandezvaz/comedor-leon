@@ -283,6 +283,149 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Departments */
+        get: operations["list_departments_api_departments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Employees */
+        get: operations["list_employees_api_employees_get"];
+        put?: never;
+        /** Create Employee */
+        post: operations["create_employee_api_employees_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/check-number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Number
+         * @description Validación en tiempo real del formulario (el alta vuelve a validar).
+         */
+        get: operations["check_number_api_employees_check_number_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Employee */
+        put: operations["update_employee_api_employees__employee_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{employee_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate */
+        post: operations["deactivate_api_employees__employee_id__deactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/{employee_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate */
+        post: operations["activate_api_employees__employee_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Preview
+         * @description Lee el archivo y muestra qué pasaría. No guarda nada.
+         */
+        post: operations["import_preview_api_employees_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/employees/import/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Apply */
+        post: operations["import_apply_api_employees_import_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/records/{record_id}/reprint": {
         parameters: {
             query?: never;
@@ -406,6 +549,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_import_preview_api_employees_import_preview_post */
+        Body_import_preview_api_employees_import_preview_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** ByDateOut */
         ByDateOut: {
             /** Rows */
@@ -431,6 +582,8 @@ export interface components {
             today: components["schemas"]["DayTotalsOut"];
             /** Recent */
             recent: components["schemas"]["RecordOut"][];
+            /** Devices */
+            devices: components["schemas"]["DeviceStatusOut"][];
         };
         /** DayTotalsOut */
         DayTotalsOut: {
@@ -491,6 +644,69 @@ export interface components {
             /** App Version */
             app_version: string | null;
         };
+        /** DeviceStatusOut */
+        DeviceStatusOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Online
+             * @description Heartbeat recibido en los últimos 30 s.
+             */
+            online: boolean;
+            /** Last Seen At */
+            last_seen_at: string | null;
+            /**
+             * Printer Status
+             * @enum {string}
+             */
+            printer_status: "UNKNOWN" | "READY" | "ERROR";
+            /** Printer Detail */
+            printer_detail: string | null;
+        };
+        /** EmployeeIn */
+        EmployeeIn: {
+            /** Employee Number */
+            employee_number: string;
+            /** Full Name */
+            full_name: string;
+            /** Department */
+            department: string;
+        };
+        /** EmployeeOut */
+        EmployeeOut: {
+            /** Id */
+            id: number;
+            /** Employee Number */
+            employee_number: string;
+            /** Full Name */
+            full_name: string;
+            /** Department */
+            department: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ACTIVE" | "INACTIVE";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EmployeePageOut */
+        EmployeePageOut: {
+            /** Items */
+            items: components["schemas"]["EmployeeOut"][];
+            /** Total */
+            total: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -521,6 +737,65 @@ export interface components {
             printer_detail?: string | null;
             /** App Version */
             app_version?: string | null;
+        };
+        /** ImportApplyIn */
+        ImportApplyIn: {
+            /** Rows */
+            rows: components["schemas"]["ImportRowIn"][];
+        };
+        /** ImportPreviewOut */
+        ImportPreviewOut: {
+            /** Filename */
+            filename: string;
+            /** Rows */
+            rows: components["schemas"]["ImportRowOut"][];
+            summary: components["schemas"]["ImportSummaryOut"];
+        };
+        /** ImportResultOut */
+        ImportResultOut: {
+            summary: components["schemas"]["ImportSummaryOut"];
+            /** Errors */
+            errors: components["schemas"]["ImportRowOut"][];
+        };
+        /** ImportRowIn */
+        ImportRowIn: {
+            /** Row */
+            row: number;
+            /** Employee Number */
+            employee_number: string;
+            /** Full Name */
+            full_name: string;
+            /** Department */
+            department: string;
+        };
+        /** ImportRowOut */
+        ImportRowOut: {
+            /** Row */
+            row: number;
+            /** Employee Number */
+            employee_number: string;
+            /** Full Name */
+            full_name: string;
+            /** Department */
+            department: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "NEW" | "UPDATE" | "UNCHANGED" | "ERROR";
+            /** Errors */
+            errors: string[];
+        };
+        /** ImportSummaryOut */
+        ImportSummaryOut: {
+            /** New */
+            new: number;
+            /** Update */
+            update: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Error */
+            error: number;
         };
         /** KioskStateOut */
         KioskStateOut: {
@@ -566,6 +841,15 @@ export interface components {
             role: "ADMIN" | "VIEWER";
             /** Must Change Credentials */
             must_change_credentials: boolean;
+        };
+        /** NumberCheckOut */
+        NumberCheckOut: {
+            /** Available */
+            available: boolean;
+            /** Normalized */
+            normalized: string | null;
+            /** Message */
+            message: string | null;
         };
         /** OkOut */
         OkOut: {
@@ -1355,6 +1639,304 @@ export interface operations {
             };
         };
     };
+    list_departments_api_departments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    list_employees_api_employees_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                department?: string | null;
+                status?: ("ACTIVE" | "INACTIVE") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeePageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_employee_api_employees_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    check_number_api_employees_check_number_get: {
+        parameters: {
+            query: {
+                number: string;
+                exclude_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_employee_api_employees__employee_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deactivate_api_employees__employee_id__deactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_api_employees__employee_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_preview_api_employees_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_preview_api_employees_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreviewOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    import_apply_api_employees_import_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportApplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reprint_api_records__record_id__reprint_post: {
         parameters: {
             query?: never;
@@ -1483,6 +2065,7 @@ export interface operations {
             query: {
                 limit?: number;
                 offset?: number;
+                newest_first?: boolean;
                 date_from: string;
                 date_to: string;
                 employee_number?: string | null;

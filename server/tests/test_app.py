@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
+from fastapi import FastAPI
 
 from app.clock import FixedClock
 from app.config import Settings
@@ -87,3 +88,10 @@ async def test_sin_build_muestra_aviso(tmp_path: Path) -> None:
         r = await c.get("/")
     assert r.status_code == 503
     assert "pnpm build:admin" in r.text
+
+
+async def test_telemetria_apagada(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FASTAPI_OTEL_AUTO_CONFIGURE", "true")
+    cfg = app._telemetry  # noqa: SLF001
+    assert not (cfg["tracing"] or cfg["metrics"] or cfg["logs"] or cfg["auto_configure"])
+    assert app._native_telemetry.enabled() is False  # noqa: SLF001

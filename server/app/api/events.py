@@ -82,6 +82,8 @@ async def _stream(
 
 @router.get("/api/events", response_class=EventSourceResponse)
 async def web_events(request: Request, ctx: Viewer, db: DB) -> EventSourceResponse:
+    # Lo que se use del admin se lee ANTES del rollback (que expira los objetos de la sesión).
+    role = ctx.admin.role
     # Libera la conexión de BD de la dependencia: el stream puede durar horas.
     await db.rollback()
     maker = request.app.state.sessionmaker
@@ -92,7 +94,7 @@ async def web_events(request: Request, ctx: Viewer, db: DB) -> EventSourceRespon
         async with maker() as s:
             return await auth_service.is_session_alive(s, clock, token)
 
-    gen = _stream(request, request.app.state.bus, [("hello", {"role": ctx.admin.role})],
+    gen = _stream(request, request.app.state.bus, [("hello", {"role": role})],
                   web_event, still_valid, set())
     return EventSourceResponse(gen, ping=PING_SECONDS)
 
