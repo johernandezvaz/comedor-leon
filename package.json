@@ -11,6 +11,7 @@
     "test:server": "node scripts/run-server.mjs -m pytest -q",
     "gen:api": "node scripts/run-server.mjs -m app.export_openapi packages/api-types/openapi.json && pnpm --filter @comedor/api-types gen",
     "build:admin": "pnpm --filter @comedor/admin build",
+    "serve": "pnpm build:admin && node scripts/run-server.mjs -m app.serve",
     "dev:admin": "pnpm --filter @comedor/admin dev",
     "dev:kiosk": "pnpm --filter @comedor/kiosk dev",
     "dev:kiosk:windowed": "pnpm --filter @comedor/kiosk dev:windowed",

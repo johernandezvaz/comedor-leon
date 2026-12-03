@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     env: Literal["development", "production", "test"] = "development"
     host: str = "0.0.0.0"
-    port: int = 8080
+    port: int = 4563
     workers: int = 1
 
     database_url: str = "postgresql+psycopg://comedor:comedor@localhost:5432/comedor"

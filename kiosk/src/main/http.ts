@@ -17,14 +17,18 @@ export class HttpError extends Error {
   }
 }
 
+/** Puerto del servidor del comedor cuando solo se captura la IP. */
+export const DEFAULT_SERVER_PORT = '4563'
+
 /**
- * "192.168.1.10:8080" → "http://192.168.1.10:8080". Solo http/https, sin ruta ni query.
- * Lanza Error con mensaje en español si no es válida.
+ * "192.168.1.10" → "http://192.168.1.10:4563"; "192.168.1.10:9000" → "http://192.168.1.10:9000".
+ * Solo http/https, sin ruta ni query. Lanza Error con mensaje en español si no es válida.
  */
 export function normalizeServerUrl(input: string): string {
   const raw = input.trim()
   if (!raw) throw new Error('Capture la dirección del servidor.')
-  const withScheme = /^[a-z]+:\/\//i.test(raw) ? raw : `http://${raw}`
+  const hasScheme = /^[a-z]+:\/\//i.test(raw)
+  const withScheme = hasScheme ? raw : `http://${raw}`
   let url: URL
   try {
     url = new URL(withScheme)
@@ -33,6 +37,8 @@ export function normalizeServerUrl(input: string): string {
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('La dirección debe ser http:// o https://')
   if (url.username || url.password) throw new Error('La dirección no debe incluir usuario ni contraseña.')
+  // Con http:// o https:// explícito se respeta el puerto estándar (p. ej. detrás de un proxy).
+  if (!hasScheme && !url.port) url.port = DEFAULT_SERVER_PORT
   return url.origin
 }
 

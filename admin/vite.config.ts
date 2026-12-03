@@ -13,8 +13,9 @@ export default defineConfig({
     assetsInlineLimit: 0
   },
   server: {
-    port: 5173,
+    port: 4564,
+    strictPort: true,
     // En desarrollo, la API la atiende FastAPI (pnpm dev:server).
-    proxy: { '/api': { target: 'http://127.0.0.1:8080', changeOrigin: false } }
+    proxy: { '/api': { target: 'http://127.0.0.1:4563', changeOrigin: false } }
   }
 })

@@ -54,7 +54,7 @@ Presiona **Ctrl+Shift+A** e identifícate con usuario y contraseña de administr
 
 ## 2. Panel de administración (web)
 
-Abre en Edge o Chrome la dirección `http://SERVIDOR:8080`; sistemas te dará la IP. La sesión se cierra sola tras **15 minutos sin actividad**.
+Abre en Edge o Chrome la dirección `http://SERVIDOR:4563`; sistemas te dará la IP. La sesión se cierra sola tras **15 minutos sin actividad**.
 
 En tu primer acceso, o después de que te restablezcan la contraseña, el sistema pide cambiarla. Los administradores también definen su PIN.
 

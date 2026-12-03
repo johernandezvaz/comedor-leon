@@ -7,9 +7,9 @@ Guía para el área de sistemas. Para el uso diario y la restauración de respal
 ```
 ┌──────────────── Servidor (PC Windows en la red de la planta) ────────────────┐
 │  PostgreSQL 19          ←  base de datos "comedor"                           │
-│  Servidor del comedor   ←  Python (FastAPI), puerto 8080                     │
+│  Servidor del comedor   ←  Python (FastAPI), puerto 4563                     │
 │    • API para las tablets (token por dispositivo)                            │
-│    • Panel de administración web (http://SERVIDOR:8080)                      │
+│    • Panel de administración web (http://SERVIDOR:4563)                      │
 └──────────────────────────────────────────────────────────────────────────────┘
         ▲ red local (HTTP)                         ▲ navegador
 ┌───────┴──────────────┐                    ┌──────┴───────────────┐
@@ -65,7 +65,7 @@ En `.env` ajusta al menos:
 |---|---|
 | `ENV` | `production` (desactiva la documentación del API y los datos de prueba) |
 | `DATABASE_URL` | `postgresql+psycopg://comedor:LA-CONTRASEÑA@localhost:5432/comedor` |
-| `PORT` | `8080`, u otro puerto libre |
+| `PORT` | `4563` (puerto asignado al comedor), u otro libre |
 | `WORKERS` | `2` alcanza para una planta. Cada worker atiende tablets y navegadores. |
 | `PG_DUMP_PATH` | Ruta completa a `pg_dump.exe`, p. ej. `C:/Program Files/PostgreSQL/19/bin/pg_dump.exe` |
 | `TIME_ZONE` | `America/Mexico_City`, o la zona de la planta |
@@ -93,14 +93,29 @@ pnpm build:admin
 
 Si compilaste en otra PC, copia la carpeta `server\app\static` al servidor.
 
-### Prueba rápida
+### Iniciar en producción: `pnpm serve`
+
+Desde la raíz del proyecto:
+
+```powershell
+pnpm serve
+```
+
+`pnpm serve` hace dos cosas:
+
+1. Compila el panel web.
+2. Inicia el servidor en modo producción: sin recarga en caliente y con los workers de `WORKERS`.
+
+Un solo proceso atiende la API de las tablets y el panel, en el puerto `PORT` (**4563**). Al arrancar muestra dónde escucha y avisa si falta el panel compilado o si `ENV` no es `production`.
+
+Abre `http://localhost:4563` y entra con `admin`. Con `Ctrl+C` se detiene.
+
+Si el panel ya está compilado, o el servidor no tiene Node, se puede iniciar solo el servidor. Es lo que hace la tarea programada del siguiente apartado:
 
 ```powershell
 cd C:\comedor\server
 .venv\Scripts\python -m app.serve
 ```
-
-Abre `http://localhost:8080` y entra con `admin`. Con `Ctrl+C` se detiene.
 
 ### Arranque automático (Programador de tareas)
 
@@ -111,17 +126,19 @@ El servidor se inicia con [`server\iniciar_servidor.cmd`](server/iniciar_servido
 3. **Desencadenadores:** «Al iniciar el sistema».
 4. **Acciones:** «Iniciar un programa». Programa: `C:\comedor\server\iniciar_servidor.cmd`.
 5. **Configuración:** desmarca «Detener la tarea si se ejecuta durante más de…». Marca «Si la tarea no se puede ejecutar, reiniciarla cada 1 minuto».
-6. Reinicia la PC y comprueba que `http://localhost:8080/api/health` responde.
+6. Reinicia la PC y comprueba que `http://localhost:4563/api/health` responde.
 
 ### Firewall
 
 Permite las conexiones entrantes al puerto del servidor solo en la red de la planta (PowerShell como administrador):
 
 ```powershell
-New-NetFirewallRule -DisplayName "Comedor 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Profile Domain,Private -Action Allow
+New-NetFirewallRule -DisplayName "Comedor 4563" -Direction Inbound -Protocol TCP -LocalPort 4563 -Profile Domain,Private -Action Allow
 ```
 
-Desde otra PC, abre `http://IP-DEL-SERVIDOR:8080`.
+Desde otra PC, abre `http://IP-DEL-SERVIDOR:4563`.
+
+El puerto 4564 solo lo usa el panel en desarrollo (`pnpm dev:admin`). En producción no se abre.
 
 ## 3. Tablet (kiosko)
 
@@ -148,7 +165,7 @@ El resultado es `kiosk\release\ComedorKiosko-Setup-<versión>.exe`.
 4. Ejecuta `ComedorKiosko-Setup-<versión>.exe`. Se instala para todos los usuarios, crea accesos directos y se inicia sola al encender la tablet.
 5. En el panel web, ve a **Dispositivos** › **Nueva tablet**, dale un nombre y copia el token. Solo se muestra una vez.
 6. En la tablet, presiona **Ctrl+Shift+A**. Captura:
-   - la dirección del servidor, p. ej. `192.168.1.10:8080`;
+   - la dirección del servidor, p. ej. `192.168.1.10` (si no se indica puerto, la tablet usa el 4563);
    - un usuario y contraseña de **administrador**.
 7. En la configuración:
    - Pega el token.
@@ -207,13 +224,14 @@ pnpm install
 cd server; python -m venv .venv; .venv\Scripts\pip install -e ".[dev]"; cd ..
 pnpm db:migrate
 pnpm db:seed           # con ENV=development crea también 30 empleados de prueba (1001–1030)
-pnpm dev:server        # API + documentación en http://localhost:8080/api/docs
-pnpm dev:admin         # panel con recarga en caliente
+pnpm dev:server        # API con recarga en caliente + documentación en http://localhost:4563/api/docs
+pnpm dev:admin         # panel con recarga en caliente en http://localhost:4564 (reenvía /api al 4563)
 pnpm dev:kiosk:windowed
 ```
 
 | Comando | Qué hace |
 |---|---|
+| `pnpm serve` | Producción: compila el panel e inicia el servidor (4563) |
 | `pnpm typecheck` | Revisión de tipos de todos los paquetes TypeScript |
 | `pnpm test` | Pruebas de TypeScript (vitest) y del servidor (pytest) |
 | `pnpm gen:api` | Regenera los tipos TypeScript a partir del OpenAPI del servidor |
@@ -224,7 +242,7 @@ Solución de problemas frecuentes:
 
 | Síntoma | Revisar |
 |---|---|
-| La tablet dice «Sin conexión» | Que el servidor responda en `http://IP:8080/api/health` desde la tablet, el firewall y la IP fija |
+| La tablet dice «Sin conexión» | Que el servidor responda en `http://IP:4563/api/health` desde la tablet, el firewall y la IP fija |
 | «Dispositivo no autorizado» en la tablet | Se revocó el token: da de alta otra tablet en **Dispositivos** y captura el token nuevo |
 | «No se encuentra la impresora …» | Que el nombre de la impresora en Windows no haya cambiado; elígela de nuevo con Ctrl+Shift+A |
 | «No se encontró pg_dump» en Ajustes | `PG_DUMP_PATH` en `server\.env`; luego reinicia el servidor |

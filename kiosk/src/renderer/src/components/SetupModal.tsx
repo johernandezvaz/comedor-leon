@@ -105,7 +105,7 @@ export function SetupModal({ onClose }: { onClose: () => void }) {
         {step === 'auth' ? (
           <>
             <p className="text-body-md text-ink-mute">Identifíquese con un usuario ADMIN del servidor del comedor.</p>
-            <Field label="Servidor" help="Ejemplo: 192.168.1.10:8080">
+            <Field label="Servidor" help="IP del servidor, p. ej. 192.168.1.10 (puerto 4563 por defecto)">
               <input className={inputCls} value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} autoFocus required autoComplete="off" />
             </Field>
             <Field label="Usuario">
