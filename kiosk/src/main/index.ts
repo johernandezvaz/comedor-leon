@@ -6,7 +6,6 @@ import { registerIpc } from './ipc'
 import { KioskService } from './kioskService'
 import { PrinterService } from './printer/printerService'
 
-/** `--windowed` o COMEDOR_WINDOWED=1: kiosko en ventana normal para pruebas. */
 const windowed = process.argv.includes('--windowed') || process.env.COMEDOR_WINDOWED === '1'
 
 let kioskWindow: BrowserWindow | null = null
@@ -20,7 +19,7 @@ function createKioskWindow(): BrowserWindow {
     kiosk: !windowed,
     fullscreen: !windowed,
     autoHideMenuBar: true,
-    backgroundColor: '#0e254e', // primary (antes de que cargue el CSS)
+    backgroundColor: '#0e254e', 
     title: 'Comedor',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -34,7 +33,6 @@ function createKioskWindow(): BrowserWindow {
 
   win.once('ready-to-show', () => win.show())
 
-  // Ctrl+Shift+A → configuración protegida. Se intercepta en la ventana, sin globalShortcut.
   win.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && input.control && input.shift && input.key.toLowerCase() === 'a') {
       event.preventDefault()
@@ -42,7 +40,6 @@ function createKioskWindow(): BrowserWindow {
     }
   })
 
-  // En modo kiosko no se cierra con Alt+F4: solo desde la configuración protegida.
   win.on('close', (e) => {
     if (!windowed && !allowQuit) e.preventDefault()
   })
@@ -74,9 +71,8 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(null)
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false))
 
-    // La pantalla del comedor no se apaga ni se suspende.
     powerSaveBlocker.start('prevent-display-sleep')
-    // Arranque automático con Windows (solo instalado; en desarrollo no).
+    
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: true })
 
     let config = loadConfig()

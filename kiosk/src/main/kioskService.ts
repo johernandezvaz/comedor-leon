@@ -1,7 +1,3 @@
-/**
- * Coordina la tablet: heartbeat cada 10 s, SSE (reimpresiones y cambios), registros e impresión.
- * Emite 'snapshot' cada vez que cambia algo que la UI muestra.
- */
 import { EventEmitter } from 'node:events'
 import { app } from 'electron'
 import type {
@@ -66,7 +62,6 @@ export class KioskService extends EventEmitter {
     if (this.snap.connection !== c) this.patch({ connection: c })
   }
 
-  // --- ciclo de vida ---------------------------------------------------------
 
   start(): void {
     this.stop()
@@ -94,8 +89,6 @@ export class KioskService extends EventEmitter {
     this.start()
   }
 
-  // --- servidor --------------------------------------------------------------
-
   private request<T>(path: string, method: 'GET' | 'POST' = 'GET', body?: unknown): Promise<T> {
     return apiRequest<T>(this.config.serverUrl, path, { method, body, token: this.config.token })
   }
@@ -117,7 +110,7 @@ export class KioskService extends EventEmitter {
         printer_detail: printer.detail,
         app_version: app.getVersion()
       })
-      // Hora del servidor compensando la mitad del viaje de ida y vuelta.
+
       const rtt = Date.now() - started
       const offset = Date.parse(state.server_time) + rtt / 2 - Date.now()
       this.patch({ connection: 'online', state, serverOffsetMs: Math.round(offset) })
@@ -164,14 +157,12 @@ export class KioskService extends EventEmitter {
     }
   }
 
-  // --- registro e impresión --------------------------------------------------
-
   private async printAndReport(ticket: Ticket): Promise<PrintOutcome> {
     const outcome = await this.printer.print(ticket)
     const path = outcome.ok
       ? `/api/kiosk/records/${ticket.record_id}/printed`
       : `/api/kiosk/records/${ticket.record_id}/print-failed`
-    // Si el reporte falla, el registro igual existe; queda pendiente para revisión en la web.
+
     await this.request(path, 'POST', outcome.ok ? undefined : { error: outcome.error ?? 'Error de impresión' }).catch(
       () => undefined
     )
@@ -209,7 +200,7 @@ export class KioskService extends EventEmitter {
       const outcome = await this.printer.print(ticket)
       await this.request(`/api/kiosk/print-jobs/${jobId}/result`, 'POST', outcome)
     } catch (e) {
-      // Si no se pudo confirmar, el trabajo sigue PENDING/SENT y se reenvía al reconectar el SSE.
+      
       this.handleError(e)
     }
   }

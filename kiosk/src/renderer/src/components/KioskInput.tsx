@@ -4,7 +4,6 @@ interface Props {
   placeholder?: string
 }
 
-/** Campo del kiosko: 160px de alto, dígitos marinos de 120px (96px compacto). Siempre "con foco". */
 export function KioskInput({ digits, disabled = false, placeholder = 'Número de empleado' }: Props) {
   return (
     <div

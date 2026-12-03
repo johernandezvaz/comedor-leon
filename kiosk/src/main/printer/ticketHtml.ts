@@ -1,7 +1,3 @@
-/**
- * HTML del ticket térmico de 80 mm (DESIGN.md › Ticket térmico).
- * Blanco y negro puros (tokens ticket-black / ticket-white), sin grises.
- */
 import { colors } from '@comedor/design-tokens/tailwind.preset'
 import { formatDate, formatTime } from '@comedor/shared'
 import type { Ticket } from '../../shared/ipc'
@@ -9,11 +5,10 @@ import type { Ticket } from '../../shared/ipc'
 const INK = colors['ticket-black']
 const PAPER = colors['ticket-white']
 
-/** Ancho de papel; el área imprimible de la EV-3005 es ~72 mm (576 puntos). */
 export const PAPER_WIDTH_MM = 80
-/** Margen lateral: (80 − 72) / 2 de zona no imprimible + 2 mm de diseño. */
+
 const SIDE_MM = 6
-/** "4 líneas de avance antes del corte". */
+
 const FEED_MM = 16
 
 function esc(s: string): string {
@@ -69,7 +64,6 @@ export function buildTicketHtml(t: Ticket, logoDataUrl: string | null): string {
 </body></html>`
 }
 
-/** Ticket de muestra para "Imprimir ticket de prueba". */
 export function sampleTicket(now: Date): Ticket {
   return {
     record_id: 0,

@@ -8,7 +8,6 @@ const BG: Record<PanelTone, string> = {
   warning: 'bg-semantic-warning'
 }
 
-/** Panel de estado a pantalla completa: icono 160px + mensaje + detalle + barra que se vacía. */
 export function StatusPanel({ panel, onDone }: { panel: Panel; onDone: () => void }) {
   useEffect(() => {
     const t = window.setTimeout(onDone, panel.durationMs)

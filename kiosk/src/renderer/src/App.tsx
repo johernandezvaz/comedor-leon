@@ -24,8 +24,7 @@ export function App() {
     return window.api.onSnapshot(setSnap)
   }, [])
   useEffect(() => window.api.onOpenSetup(() => setSetupOpen(true)), [])
-  // Respaldo del atajo: main lo intercepta con before-input-event (y entonces no llega aquí),
-  // pero hay eventos que no pasan por ese hook. Abrir el modal no da acceso: pide credenciales ADMIN.
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
@@ -40,7 +39,6 @@ export function App() {
   const screen = screenFor(snap)
   const state = snap?.state ?? null
 
-  // Si se pierde la conexión o cierra el turno a mitad de una captura, se limpia.
   useEffect(() => {
     if (screen !== 'ready' && screen !== 'closed' && (ui.phase === 'capture' || ui.phase === 'visitor') && ui.digits) {
       dispatch({ type: 'reset' })
@@ -57,7 +55,6 @@ export function App() {
   const onKey = useCallback((k: KeypadKey) => dispatch({ type: 'key', key: k }), [])
   const dismiss = useCallback(() => dispatch({ type: 'dismissPanel' }), [])
 
-  // Teclado físico / lector: el "input" siempre tiene el foco.
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
       if (setupOpen || ui.phase === 'visitor' || e.ctrlKey || e.altKey || e.metaKey) return

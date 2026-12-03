@@ -21,7 +21,6 @@ function Field({ label, help, error, children }: { label: string; help?: string;
 const inputCls = 'rounded-sm border border-hairline bg-canvas px-md py-sm text-body-md text-ink focus:border-action'
 const btn = 'inline-flex h-button-md items-center gap-sm rounded-md px-lg text-button-md disabled:opacity-50'
 
-/** Configuración protegida de la tablet (Ctrl+Shift+A): primero credenciales de ADMIN contra el servidor. */
 export function SetupModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<'auth' | 'config'>('auth')
   const [serverUrl, setServerUrl] = useState('')

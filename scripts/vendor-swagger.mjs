@@ -1,5 +1,3 @@
-// Copia Swagger UI desde node_modules a server/app/docs_assets/vendor para servir
-// /api/docs sin CDN (la PC puede no tener internet y la CSP solo permite 'self').
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

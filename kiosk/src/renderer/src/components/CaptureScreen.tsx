@@ -12,7 +12,6 @@ interface Props {
   onConfirm: () => void
 }
 
-/** Captura: instrucción + input + CONFIRMAR a la izquierda, keypad a la derecha (debajo en vertical). */
 export function CaptureScreen({ digits, busy, closedMessage, flash, onKey, onConfirm }: Props) {
   const closed = closedMessage !== null
   return (

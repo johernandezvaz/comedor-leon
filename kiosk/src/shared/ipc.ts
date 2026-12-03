@@ -1,8 +1,3 @@
-/**
- * Contrato IPC entre renderer y main del kiosko.
- * El renderer no tiene red: todo (token, SSE, impresión) pasa por main.
- * Los tipos de datos del servidor vienen del OpenAPI (@comedor/api-types), no se duplican.
- */
 import type { Schemas } from '@comedor/api-types'
 
 export type KioskState = Schemas['KioskStateOut']
@@ -44,7 +39,6 @@ export interface KioskSnapshot {
   connection: ConnectionState
   printer: PrinterStatus
   state: KioskState | null
-  /** hora del servidor − hora local (ms): el reloj del kiosko muestra la del servidor. */
   serverOffsetMs: number
 }
 
@@ -66,7 +60,6 @@ export interface PublicConfig {
 }
 
 export interface SetupSaveInput {
-  /** null = conservar el token guardado. */
   token: string | null
   printerName: string
   printerMode: PrinterMode

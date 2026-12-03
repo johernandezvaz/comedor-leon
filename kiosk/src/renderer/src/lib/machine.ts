@@ -1,9 +1,3 @@
-/**
- * Lógica de la pantalla del kiosko (pura, sin React) para poder probarla.
- *
- * Fases: captura → enviando → panel de estado (3 s éxito / 4 s error-advertencia) → captura.
- * El número de visitante abre el modal de visitante en lugar de un panel.
- */
 import { appendDigit } from '@comedor/shared'
 import type { ConnectionState, KioskSnapshot, RegisterResponse } from '../../../shared/ipc'
 
@@ -48,7 +42,6 @@ export function applyKey(digits: string, key: KeypadKey): string {
   return appendDigit(digits, key)
 }
 
-/** Traduce la respuesta del registro a un panel (o null si abre el flujo de visitante). */
 export function panelFor(response: RegisterResponse): Panel | null {
   if (response.kind === 'offline') {
     return { tone: 'warning', message: 'Sin conexión con el servidor', detail: 'Avise al encargado',
@@ -67,7 +60,7 @@ export function panelFor(response: RegisterResponse): Panel | null {
     message: r.message,
     detail: r.detail,
     note: printFailed ? PRINT_WARNING : null,
-    // Si el ticket no salió, el aviso se deja un poco más para que el empleado lo lea.
+
     durationMs: tone === 'success' && !printFailed ? SUCCESS_MS : ERROR_MS
   }
 }
@@ -98,7 +91,6 @@ export function reducer(state: UiState, action: Action): UiState {
   }
 }
 
-/** Qué pantalla mostrar según la conexión y el turno (las fases solo aplican en "ready"). */
 export type Screen = 'unconfigured' | 'connecting' | 'offline' | 'unauthorized' | 'closed' | 'ready'
 
 export function screenFor(snapshot: KioskSnapshot | null): Screen {
@@ -111,7 +103,6 @@ export function screenFor(snapshot: KioskSnapshot | null): Screen {
   return snapshot.state.active_shift ? 'ready' : 'closed'
 }
 
-/** Tecla física → tecla del keypad (null = ignorar). */
 export function keyFromKeyboard(key: string): KeypadKey | 'enter' | null {
   if (/^[0-9]$/.test(key)) return key as KeypadKey
   if (key === 'Backspace') return 'back'

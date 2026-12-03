@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-/** Fecha actual que se actualiza al inicio de cada segundo. `offsetMs` = hora del servidor − hora local. */
 export function useNow(offsetMs = 0): Date {
   const [now, setNow] = useState(() => new Date(Date.now() + offsetMs))
   useEffect(() => {

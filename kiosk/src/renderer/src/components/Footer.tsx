@@ -1,7 +1,6 @@
 import type { ShiftInfo } from '../../../shared/ipc'
 import { shiftScheduleLine } from '../lib/shifts'
 
-/** Pie marino profundo con los horarios de los turnos (vienen del servidor). */
 export function Footer({ shifts }: { shifts: ShiftInfo[] }) {
   const line = shiftScheduleLine(shifts)
   return (

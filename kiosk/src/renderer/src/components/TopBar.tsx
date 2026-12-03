@@ -14,7 +14,6 @@ interface Props {
   printer: PrinterStatus
 }
 
-/** Barra marina de 96px: logo + título · indicadores · turno activo + reloj. */
 export function TopBar({ title, now, activeShift, connection, printer }: Props) {
   return (
     <header className="flex h-kiosk-bar shrink-0 items-center gap-xxl bg-primary px-huge text-on-primary">

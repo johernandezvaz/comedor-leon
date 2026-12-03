@@ -6,7 +6,6 @@ const BG = {
   neutral: 'bg-canvas-steel text-primary'
 } as const
 
-/** Estado persistente que ocupa el área central (sin conexión, no autorizado, sin configurar…). */
 export function FullPanel({
   tone,
   icon: Icon,

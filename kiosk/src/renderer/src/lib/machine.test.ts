@@ -28,7 +28,7 @@ describe('captura', () => {
     expect(reducer(initialUi, { type: 'submit' }).phase).toBe('capture')
     const s = reducer({ ...initialUi, digits: '1' }, { type: 'submit' })
     expect(s.phase).toBe('submitting')
-    expect(reducer(s, { type: 'key', key: '2' }).digits).toBe('1') // ignora teclas mientras envía
+    expect(reducer(s, { type: 'key', key: '2' }).digits).toBe('1') 
   })
 
   it('teclado físico y lector', () => {

@@ -1,9 +1,3 @@
-/**
- * PrinterService con tres modos:
- *  - driver (producción): HTML en ventana oculta → webContents.print silencioso con el driver de Windows.
- *  - pdf (desarrollo): PDF de 80 mm en userData/tickets/ y se abre.
- *  - escpos: stub (ver escpos.ts).
- */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, shell, type WebContents } from 'electron'
@@ -36,7 +30,6 @@ function withTimeout<T>(p: Promise<T>, ms: number, message: string): Promise<T> 
   })
 }
 
-/** Ventana oculta con el ticket; devuelve su alto en mm. */
 async function renderTicket(ticket: Ticket): Promise<{ win: BrowserWindow; heightMm: number }> {
   const win = new BrowserWindow({
     show: false,
@@ -51,7 +44,7 @@ async function renderTicket(ticket: Ticket): Promise<{ win: BrowserWindow; heigh
 }
 
 export class PrinterService {
-  /** Serializa las impresiones: nunca dos tickets a la vez. */
+
   private queue: Promise<unknown> = Promise.resolve()
 
   constructor(
@@ -63,7 +56,7 @@ export class PrinterService {
     const wc = this.printerHost()
     if (!wc) return []
     const list = await wc.getPrintersAsync()
-    // Electron ya no expone isDefault; algunos drivers lo reportan en options['is-default'].
+
     return list.map((p) => ({
       name: p.name,
       displayName: p.displayName || p.name,
@@ -76,7 +69,7 @@ export class PrinterService {
     if (s.printerMode === 'escpos') return { state: 'error', detail: 'Modo ESC/POS no implementado' }
     const printers = await this.listPrinters()
     if (!s.printerName) {
-      // Sin nombre: se usa la predeterminada de Windows.
+      
       return printers.length > 0
         ? { state: 'ready', detail: 'Impresora predeterminada de Windows' }
         : { state: 'error', detail: 'No hay impresoras instaladas' }

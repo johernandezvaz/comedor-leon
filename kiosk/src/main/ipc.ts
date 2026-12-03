@@ -1,4 +1,3 @@
-/** Handlers IPC del kiosko. Todo payload se valida con zod; la configuración exige desbloqueo previo. */
 import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
 import {
@@ -57,7 +56,6 @@ export function registerIpc(opts: {
   let unlockedUntil = 0
   let verifiedServerUrl = ''
 
-  /** Solo la ventana del kiosko puede invocar. */
   const fromKiosk = (e: IpcMainInvokeEvent): void => {
     if (e.sender !== opts.getWindow()?.webContents) throw new Error('Origen IPC no permitido')
   }
@@ -88,7 +86,6 @@ export function registerIpc(opts: {
     return kiosk.registerVisitor(pin, visitorName?.trim() || null)
   })
 
-  // --- configuración protegida ---------------------------------------------
 
   ipcMain.handle(IPC.setupVerifyAdmin, async (e, raw: unknown): Promise<ActionResult> => {
     fromKiosk(e)
@@ -112,7 +109,7 @@ export function registerIpc(opts: {
   ipcMain.handle(IPC.setupGetConfig, (e): PublicConfig => {
     requireUnlocked(e)
     const cfg = kiosk.getConfig()
-    // Si cambió de servidor, el token guardado no sirve para el nuevo.
+    
     const sameServer = cfg.serverUrl === verifiedServerUrl
     return { ...toPublic(cfg), serverUrl: verifiedServerUrl, hasToken: sameServer && Boolean(cfg.token) }
   })
@@ -129,7 +126,7 @@ export function registerIpc(opts: {
       const current = kiosk.getConfig()
       const token = body.token ?? (current.serverUrl === verifiedServerUrl ? current.token : null)
       if (!token) return { ok: false, error: 'Capture el token del dispositivo (Ajustes › Dispositivos en la web).' }
-      // El token se prueba contra el servidor antes de guardarlo.
+
       const state = await apiRequest<KioskState>(verifiedServerUrl, '/api/kiosk/state', { token }).catch((err) => {
         if (err instanceof HttpError && err.status === 401) throw new Error('El token no es válido o fue revocado.')
         throw err

@@ -5,7 +5,6 @@ interface Props {
   label?: string
 }
 
-/** button-kiosk-confirm: azul acción, ancho completo del input. */
 export function ConfirmButton({ onClick, disabled = false, busy = false, label = 'CONFIRMAR' }: Props) {
   return (
     <button

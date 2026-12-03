@@ -3,10 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import type { Plugin } from 'vite'
 
-/**
- * CSP estricta solo en el build: en desarrollo, Vite/React Refresh necesitan scripts en línea.
- * La tablet no carga nada remoto en el renderer: toda la red pasa por el proceso main.
- */
+
 function cspInBuild(): Plugin {
   const csp = [
     "default-src 'self'",
@@ -27,10 +24,6 @@ function cspInBuild(): Plugin {
   }
 }
 
-/**
- * Los paquetes del workspace son TypeScript fuente: hay que empaquetarlos, no dejarlos como
- * require() externo (Node no los puede cargar). zod también va dentro del bundle.
- */
 const bundled = { exclude: ['@comedor/shared', '@comedor/design-tokens', '@comedor/api-types', 'zod'] }
 
 export default defineConfig({

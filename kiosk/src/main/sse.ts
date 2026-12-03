@@ -1,4 +1,3 @@
-/** Cliente SSE mínimo sobre fetch (EventSource no permite la cabecera Authorization). */
 import { HttpError, OfflineError } from './http'
 
 export interface SseMessage {
@@ -6,7 +5,6 @@ export interface SseMessage {
   data: string
 }
 
-/** Parser incremental de text/event-stream. Ignora comentarios (": ping") y campos desconocidos. */
 export class SseParser {
   private buffer = ''
   private event = ''
@@ -40,7 +38,6 @@ export class SseParser {
   }
 }
 
-/** Abre el stream y entrega cada mensaje hasta que se cierre o se aborte. */
 export async function streamSse(
   url: string,
   token: string,

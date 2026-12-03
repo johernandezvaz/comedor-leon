@@ -1,4 +1,3 @@
-/** Estado de los indicadores de la barra superior (punto + texto; nunca solo color). */
 import type { ConnectionState, PrinterStatus } from '../../../shared/ipc'
 
 export type Tone = 'success' | 'warning' | 'error' | 'idle'

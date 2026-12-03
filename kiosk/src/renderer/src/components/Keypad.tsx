@@ -7,12 +7,11 @@ const KEYS: KeypadKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', 
 interface Props {
   onKey: (k: KeypadKey) => void
   disabled?: boolean
-  /** Tecla física presionada: el keypad la "invierte" igual que al tocarla. */
+
   flash?: { key: KeypadKey; n: number } | null
   compact?: boolean
 }
 
-/** Keypad en pantalla: teclas blancas ≥96px (80px en 1366×768); al presionar se invierten 120ms. */
 export function Keypad({ onKey, disabled = false, flash = null, compact = false }: Props) {
   const [pressed, setPressed] = useState<KeypadKey | null>(null)
   const timer = useRef<number>(0)

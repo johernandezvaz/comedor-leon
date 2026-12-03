@@ -13,10 +13,6 @@ interface Props {
   onCancel: () => void
 }
 
-/**
- * Modal de visitante (franja superior color visitante): clave de administrador enmascarada
- * con keypad + "Nombre / Empresa" opcional con teclado físico.
- */
 export function VisitorModal({ lockedSeconds, onSubmit, onResult, onCancel }: Props) {
   const [pin, setPin] = useState('')
   const [name, setName] = useState('')
@@ -44,7 +40,6 @@ export function VisitorModal({ lockedSeconds, onSubmit, onResult, onCancel }: Pr
 
   const pinKey = (k: KeypadKey): void => setPin((p) => (k === 'back' || k === 'clear' || p.length < PIN_MAX ? applyKey(p, k) : p))
 
-  // Teclado físico: dígitos → clave, salvo cuando se escribe en "Nombre / Empresa".
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {

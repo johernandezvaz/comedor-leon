@@ -1,4 +1,3 @@
-/** Configuración local de la tablet (userData/kiosk-config.json). El token va cifrado con safeStorage (DPAPI). */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { app, safeStorage } from 'electron'
@@ -23,7 +22,6 @@ function file(): string {
   return join(app.getPath('userData'), 'kiosk-config.json')
 }
 
-/** En producción imprime con el driver de Windows; en desarrollo genera PDF. */
 export function defaultPrinterMode(): PrinterMode {
   return app.isPackaged ? 'driver' : 'pdf'
 }
@@ -33,7 +31,7 @@ export function loadConfig(): KioskConfig {
   try {
     if (existsSync(file())) stored = StoredSchema.parse(JSON.parse(readFileSync(file(), 'utf-8')))
   } catch {
-    // Archivo dañado: se trata como sin configurar.
+
   }
   let token: string | null = null
   if (stored.tokenEnc && safeStorage.isEncryptionAvailable()) {
