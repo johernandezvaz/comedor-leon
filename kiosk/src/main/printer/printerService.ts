@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, shell, type WebContents } from 'electron'
 import type { PrinterInfo, PrinterMode, PrinterStatus, PrintOutcome, Ticket } from '../../shared/ipc'
+import { driverPrintOptions, printFailureMessage, resolvePrinter } from './driver'
 import { printEscpos } from './escpos'
 import { ticketLogoDataUrl } from './logo'
 import { buildTicketHtml, PAPER_WIDTH_MM } from './ticketHtml'
@@ -67,16 +68,8 @@ export class PrinterService {
   async status(s: PrinterSettings = this.settings()): Promise<PrinterStatus> {
     if (s.printerMode === 'pdf') return { state: 'ready', detail: 'Modo PDF (desarrollo)' }
     if (s.printerMode === 'escpos') return { state: 'error', detail: 'Modo ESC/POS no implementado' }
-    const printers = await this.listPrinters()
-    if (!s.printerName) {
-      
-      return printers.length > 0
-        ? { state: 'ready', detail: 'Impresora predeterminada de Windows' }
-        : { state: 'error', detail: 'No hay impresoras instaladas' }
-    }
-    const found = printers.find((p) => p.name === s.printerName)
-    if (!found) return { state: 'error', detail: `No se encuentra "${s.printerName}"` }
-    return { state: 'ready', detail: found.displayName }
+    const choice = resolvePrinter(await this.listPrinters(), s.printerName)
+    return choice.ok ? { state: 'ready', detail: choice.label } : { state: 'error', detail: choice.error }
   }
 
   print(ticket: Ticket, s: PrinterSettings = this.settings()): Promise<PrintOutcome> {
@@ -117,18 +110,13 @@ export class PrinterService {
     if (err) throw new Error(`PDF guardado pero no se pudo abrir: ${err}`)
   }
 
-  private toDriver(win: BrowserWindow, printerName: string, heightMm: number): Promise<void> {
+  private async toDriver(win: BrowserWindow, printerName: string, heightMm: number): Promise<void> {
+    // Se revisa antes de mandar el trabajo: con un nombre inexistente Chromium tarda o imprime en otra.
+    const choice = resolvePrinter(await this.listPrinters(), printerName)
+    if (!choice.ok) throw new Error(choice.error)
     const job = new Promise<void>((resolve, reject) => {
-      win.webContents.print(
-        {
-          silent: true,
-          printBackground: true,
-          deviceName: printerName || undefined,
-          margins: { marginType: 'none' },
-          pageSize: { width: PAPER_WIDTH_MM * 1000, height: heightMm * 1000 } // micras
-        },
-        (success, failureReason) =>
-          success ? resolve() : reject(new Error(failureReason || 'La impresora rechazó el trabajo'))
+      win.webContents.print(driverPrintOptions(choice.deviceName, heightMm), (success, failureReason) =>
+        success ? resolve() : reject(new Error(printFailureMessage(failureReason)))
       )
     })
     return withTimeout(job, PRINT_TIMEOUT_MS, 'La impresora no respondió')

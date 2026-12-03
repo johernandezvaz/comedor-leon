@@ -72,8 +72,8 @@ if (!app.requestSingleInstanceLock()) {
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false))
 
     powerSaveBlocker.start('prevent-display-sleep')
-    
-    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: true })
+    // Arranca con Windows (solo instalada y en modo kiosko; --windowed es para mantenimiento y pruebas).
+    if (app.isPackaged && !windowed) app.setLoginItemSettings({ openAtLogin: true })
 
     let config = loadConfig()
     const printer = new PrinterService(

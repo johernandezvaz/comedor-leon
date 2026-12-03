@@ -4,7 +4,7 @@
  */
 import logoUrl from '@brand/safe-demo_logo-blc-Photoroom.png'
 import type { LucideIcon } from 'lucide-react'
-import { ClipboardList, FileBarChart, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { ClipboardList, FileBarChart, LayoutDashboard, LogOut, Settings, ShieldCheck, Tablet, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ROLE_LABEL } from '../lib/labels'
 import { navigate } from '../lib/router'
@@ -21,7 +21,10 @@ export const NAV: NavItem[] = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/empleados', label: 'Empleados', icon: Users, adminOnly: true },
   { path: '/registros', label: 'Registros', icon: ClipboardList },
-  { path: '/reportes', label: 'Reportes', icon: FileBarChart }
+  { path: '/reportes', label: 'Reportes', icon: FileBarChart },
+  { path: '/administradores', label: 'Administradores', icon: ShieldCheck, adminOnly: true },
+  { path: '/dispositivos', label: 'Dispositivos', icon: Tablet, adminOnly: true },
+  { path: '/ajustes', label: 'Ajustes', icon: Settings, adminOnly: true }
 ]
 
 export function Sidebar({ current }: { current: string }) {

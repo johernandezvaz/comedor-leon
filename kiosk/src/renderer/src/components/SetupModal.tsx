@@ -128,7 +128,7 @@ export function SetupModal({ onClose }: { onClose: () => void }) {
             </Field>
             <Field
               label="Token del dispositivo"
-              help={cfg?.hasToken ? 'Hay un token guardado; deje vacío para conservarlo.' : 'Créelo en la web: Ajustes › Dispositivos.'}
+              help={cfg?.hasToken ? 'Hay un token guardado; deje vacío para conservarlo.' : 'Créelo en la web, en la página Dispositivos.'}
             >
               <input type="password" className={`${inputCls} font-mono`} value={token} onChange={(e) => setToken(e.target.value)} placeholder={cfg?.hasToken ? '•••••••• (guardado)' : 'cmd_…'} autoComplete="off" />
             </Field>

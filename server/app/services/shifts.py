@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import ValidationFailed
+from app.events import publish
 from app.models import Shift
 
 DEFAULT_SHIFTS = [
@@ -57,3 +58,20 @@ def validate_shifts(shifts: list[ShiftWindow]) -> None:
     for a, b in zip(active, active[1:]):
         if b.start < a.end:
             raise ValidationFailed(f"{a.label} y {b.label} se traslapan.", field=b.code)
+
+
+async def update_shifts(db: AsyncSession, changes: list[ShiftWindow]) -> list[ShiftWindow]:
+    """Cambia horarios y habilitación. Los códigos y nombres son fijos."""
+    rows = {s.code: s for s in await db.scalars(select(Shift))}
+    if {c.code for c in changes} != set(rows) or len(changes) != len(rows):
+        raise ValidationFailed("Envíe los tres turnos.", field="shifts")
+    merged = [ShiftWindow(c.code, rows[c.code].label, c.start, c.end, c.enabled) for c in changes]
+    validate_shifts(merged)
+    if not any(s.enabled for s in merged):
+        raise ValidationFailed("Debe quedar al menos un turno habilitado.", field="shifts")
+    for s in merged:
+        row = rows[s.code]
+        row.start_time, row.end_time, row.enabled = s.start, s.end, s.enabled
+    await db.flush()
+    await publish(db, "settings_changed", {"keys": ["shifts"]})
+    return await load_shifts(db)

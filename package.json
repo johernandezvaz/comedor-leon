@@ -17,7 +17,8 @@
     "dev:server": "node scripts/vendor-swagger.mjs && node scripts/run-server.mjs -m app.serve --reload",
     "db:migrate": "node scripts/run-server.mjs -m alembic upgrade head",
     "db:seed": "node scripts/run-server.mjs -m app.seed",
-    "postinstall": "node scripts/vendor-swagger.mjs"
+    "postinstall": "node scripts/vendor-swagger.mjs",
+    "dist:kiosk": "pnpm --filter @comedor/kiosk dist"
   },
   "devDependencies": {
     "swagger-ui-dist": "^5.36.0"

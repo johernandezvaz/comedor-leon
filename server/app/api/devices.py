@@ -6,14 +6,16 @@ from app.models import Device
 from app.schemas import DeviceCreatedOut, DeviceIn, DeviceOut
 from app.services import devices as device_service
 from app.services.audit import audit
+from app.services.devices import is_online
 
 router = APIRouter(prefix="/api/devices", tags=["devices"])
 
 
 @router.get("", response_model=list[DeviceOut])
-async def list_devices(_: AdminOnly, db: DB) -> list[DeviceOut]:
+async def list_devices(_: AdminOnly, db: DB, clock: ClockDep) -> list[DeviceOut]:
     rows = await db.scalars(select(Device).order_by(Device.is_active.desc(), Device.name))
-    return [DeviceOut.model_validate(d) for d in rows]
+    now = clock.now()
+    return [DeviceOut.model_validate(d).model_copy(update={"online": is_online(d, now)}) for d in rows]
 
 
 @router.post("", response_model=DeviceCreatedOut, status_code=201)

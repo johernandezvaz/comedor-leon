@@ -4,18 +4,24 @@ import { Spinner } from './components/ui'
 import { navigate, usePathname } from './lib/router'
 import { SessionProvider, useSession } from './lib/session'
 import { ToastProvider } from './lib/toast'
+import { AdminsPage } from './pages/AdminsPage'
 import { ChangeCredentialsPage } from './pages/ChangeCredentialsPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { DevicesPage } from './pages/DevicesPage'
 import { EmployeesPage } from './pages/EmployeesPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecordsPage } from './pages/RecordsPage'
 import { ReportsPage } from './pages/ReportsPage'
+import { SettingsPage } from './pages/SettingsPage'
 
 const PAGES: Record<string, () => JSX.Element> = {
   '/': DashboardPage,
   '/empleados': EmployeesPage,
   '/registros': RecordsPage,
-  '/reportes': ReportsPage
+  '/reportes': ReportsPage,
+  '/administradores': AdminsPage,
+  '/dispositivos': DevicesPage,
+  '/ajustes': SettingsPage
 }
 
 function Shell() {

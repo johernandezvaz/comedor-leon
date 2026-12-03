@@ -1,8 +1,37 @@
+# Instalador de la tablet (Windows, NSIS). Se genera con:  pnpm dist:kiosk  → kiosk/release/
 appId: mx.comedor.kiosko
 productName: Comedor Kiosko
+copyright: Comedor — uso interno
 directories:
   output: release
+  buildResources: build
+# Todo (incluidas las dependencias) va empaquetado por electron-vite en out/; no se copia node_modules.
 files:
   - out/**
+  - package.json
+  - "!**/node_modules/**"
+asar: true
+npmRebuild: false
+# Sin auto-actualización ni servidores externos: las versiones nuevas se instalan a mano.
+publish: null
 win:
-  target: nsis
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  executableName: ComedorKiosko
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Comedor Kiosko
+  runAfterFinish: true
+  # La configuración (servidor, token cifrado, impresora) se conserva al desinstalar/actualizar.
+  deleteAppDataOnUninstall: false
+  installerLanguages: [es_ES]
+  language: "3082"
+  artifactName: ComedorKiosko-Setup-${version}.${ext}

@@ -124,6 +124,7 @@ class DeviceOut(ORM):
     id: int
     name: str
     is_active: bool
+    online: bool = Field(default=False, description="Heartbeat recibido en los últimos 30 s.")
     created_at: datetime
     revoked_at: datetime | None
     last_seen_at: datetime | None
@@ -282,3 +283,72 @@ class PrintJobOut(ORM):
 class PrintResultIn(BaseModel):
     ok: bool
     error: str | None = Field(default=None, max_length=300)
+
+
+# --- administradores -----------------------------------------------------------
+
+Pin = Field(default=None, pattern=r"^[0-9]{4,6}$")
+
+
+class AdminOut(ORM):
+    id: int
+    username: str
+    full_name: str
+    role: Role
+    is_active: bool
+    must_change_credentials: bool
+    has_pin: bool
+    created_at: datetime | None
+    last_login_at: datetime | None
+
+
+class AdminCreateIn(BaseModel):
+    username: str = Field(min_length=1, max_length=50, pattern=r"^\S+$")
+    full_name: str = Field(min_length=1, max_length=160)
+    role: Role
+    password: str = Field(min_length=8, max_length=200, description="Temporal: se pide cambiarla al entrar.")
+    pin: str | None = Pin
+
+
+class AdminUpdateIn(BaseModel):
+    full_name: str = Field(min_length=1, max_length=160)
+    role: Role
+    pin: str | None = Pin
+
+
+class PasswordResetIn(BaseModel):
+    password: str = Field(min_length=8, max_length=200)
+
+
+class PinResetIn(BaseModel):
+    pin: str = Field(pattern=r"^[0-9]{4,6}$")
+
+
+# --- ajustes ---------------------------------------------------------------------
+
+
+class SettingsIn(BaseModel):
+    visitor_number: str = Field(min_length=1, max_length=20)
+    company_title: str = Field(min_length=1, max_length=60)
+    ticket_footer: str = Field(min_length=1, max_length=60)
+
+
+class ShiftIn(BaseModel):
+    code: ShiftCode
+    start_time: time
+    end_time: time
+    enabled: bool
+
+
+class ShiftsIn(BaseModel):
+    shifts: list[ShiftIn] = Field(min_length=3, max_length=3)
+
+
+class SettingsOut(SettingsIn):
+    shifts: list[ShiftOut]
+
+
+class BackupCheckOut(BaseModel):
+    ok: bool
+    version: str | None
+    message: str | None

@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 from typing import Annotated
 
 from functools import lru_cache
@@ -23,8 +23,7 @@ from app.schemas import (
 )
 from app.services import excel_report, reports, settings_store
 from app.services.audit import audit
-
-ONLINE_WINDOW = timedelta(seconds=30)
+from app.services.devices import is_online
 
 router = APIRouter(tags=["reports"])
 
@@ -75,7 +74,7 @@ async def dashboard(_: Viewer, db: DB, clock: ClockDep) -> DashboardOut:
         devices=[
             DeviceStatusOut(
                 id=d.id, name=d.name, last_seen_at=d.last_seen_at,
-                online=d.last_seen_at is not None and now - d.last_seen_at <= ONLINE_WINDOW,
+                online=is_online(d, now),
                 printer_status=d.printer_status, printer_detail=d.printer_detail,
             )
             for d in devices

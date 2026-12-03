@@ -11,7 +11,8 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "dist": "electron-vite build && electron-builder --win --x64 --publish never"
   },
   "dependencies": {
     "@comedor/api-types": "workspace:*",
@@ -37,5 +38,6 @@
     "typescript": "5.9.3",
     "vite": "8.4.1",
     "vitest": "5.1.2"
-  }
+  },
+  "author": "Comedor"
 }

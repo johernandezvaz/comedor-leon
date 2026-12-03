@@ -14,3 +14,4 @@ server/app/docs_assets/vendor/
 __pycache__/
 .pytest_cache/
 *.pyc
+server/logs/

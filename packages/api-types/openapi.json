@@ -654,6 +654,306 @@
         }
       }
     },
+    "/api/admins": {
+      "get": {
+        "tags": [
+          "admins"
+        ],
+        "summary": "List Admins",
+        "operationId": "list_admins_api_admins_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Admins Api Admins Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admins"
+        ],
+        "summary": "Create",
+        "operationId": "create_api_admins_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/admins/{admin_id}": {
+      "put": {
+        "tags": [
+          "admins"
+        ],
+        "summary": "Update",
+        "operationId": "update_api_admins__admin_id__put",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Admin Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/admins/{admin_id}/reset-password": {
+      "post": {
+        "tags": [
+          "admins"
+        ],
+        "summary": "Reset Password",
+        "operationId": "reset_password_api_admins__admin_id__reset_password_post",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Admin Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/admins/{admin_id}/reset-pin": {
+      "post": {
+        "tags": [
+          "admins"
+        ],
+        "summary": "Reset Pin",
+        "operationId": "reset_pin_api_admins__admin_id__reset_pin_post",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Admin Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinResetIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/admins/{admin_id}/deactivate": {
+      "post": {
+        "tags": [
+          "admins"
+        ],
+        "summary": "Deactivate",
+        "operationId": "deactivate_api_admins__admin_id__deactivate_post",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Admin Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admins/{admin_id}/activate": {
+      "post": {
+        "tags": [
+          "admins"
+        ],
+        "summary": "Activate",
+        "operationId": "activate_api_admins__admin_id__activate_post",
+        "parameters": [
+          {
+            "name": "admin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Admin Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/departments": {
       "get": {
         "tags": [
@@ -1626,6 +1926,135 @@
         }
       }
     },
+    "/api/settings": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Settings",
+        "operationId": "get_settings_api_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Put Settings",
+        "operationId": "put_settings_api_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/settings/shifts": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Put Shifts",
+        "operationId": "put_shifts_api_settings_shifts_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/backup/check": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Backup Check",
+        "operationId": "backup_check_api_backup_check_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupCheckOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/backup": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Download Backup",
+        "description": "Respaldo completo con pg_dump -Fc. Se restaura con pg_restore (ver MANUAL.md).",
+        "operationId": "download_backup_api_backup_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/events": {
       "get": {
         "tags": [
@@ -1658,6 +2087,204 @@
   },
   "components": {
     "schemas": {
+      "AdminCreateIn": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "pattern": "^\\S+$",
+            "title": "Username"
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Full Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "VIEWER"
+            ],
+            "title": "Role"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Password",
+            "description": "Temporal: se pide cambiarla al entrar."
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4,6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "full_name",
+          "role",
+          "password"
+        ],
+        "title": "AdminCreateIn"
+      },
+      "AdminOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "VIEWER"
+            ],
+            "title": "Role"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "must_change_credentials": {
+            "type": "boolean",
+            "title": "Must Change Credentials"
+          },
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "full_name",
+          "role",
+          "is_active",
+          "must_change_credentials",
+          "has_pin",
+          "created_at",
+          "last_login_at"
+        ],
+        "title": "AdminOut"
+      },
+      "AdminUpdateIn": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Full Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "VIEWER"
+            ],
+            "title": "Role"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4,6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "role"
+        ],
+        "title": "AdminUpdateIn"
+      },
+      "BackupCheckOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "version",
+          "message"
+        ],
+        "title": "BackupCheckOut"
+      },
       "Body_import_preview_api_employees_import_preview_post": {
         "properties": {
           "file": {
@@ -1846,6 +2473,12 @@
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
+          },
+          "online": {
+            "type": "boolean",
+            "title": "Online",
+            "description": "Heartbeat recibido en los últimos 30 s.",
+            "default": false
           },
           "created_at": {
             "type": "string",
@@ -2510,6 +3143,35 @@
         "type": "object",
         "title": "OkOut"
       },
+      "PasswordResetIn": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "PasswordResetIn"
+      },
+      "PinResetIn": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{4,6}$",
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin"
+        ],
+        "title": "PinResetIn"
+      },
       "PrintFailedIn": {
         "properties": {
           "error": {
@@ -2861,6 +3523,107 @@
         "type": "object",
         "title": "ReprintIn"
       },
+      "SettingsIn": {
+        "properties": {
+          "visitor_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Visitor Number"
+          },
+          "company_title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Company Title"
+          },
+          "ticket_footer": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Ticket Footer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visitor_number",
+          "company_title",
+          "ticket_footer"
+        ],
+        "title": "SettingsIn"
+      },
+      "SettingsOut": {
+        "properties": {
+          "visitor_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Visitor Number"
+          },
+          "company_title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Company Title"
+          },
+          "ticket_footer": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Ticket Footer"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftOut"
+            },
+            "type": "array",
+            "title": "Shifts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "visitor_number",
+          "company_title",
+          "ticket_footer",
+          "shifts"
+        ],
+        "title": "SettingsOut"
+      },
+      "ShiftIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "DESAYUNO",
+              "COMIDA",
+              "CENA"
+            ],
+            "title": "Code"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Start Time"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "time",
+            "title": "End Time"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "start_time",
+          "end_time",
+          "enabled"
+        ],
+        "title": "ShiftIn"
+      },
       "ShiftOut": {
         "properties": {
           "code": {
@@ -2900,6 +3663,24 @@
           "enabled"
         ],
         "title": "ShiftOut"
+      },
+      "ShiftsIn": {
+        "properties": {
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftIn"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Shifts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shifts"
+        ],
+        "title": "ShiftsIn"
       },
       "TicketOut": {
         "properties": {

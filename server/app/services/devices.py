@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,3 +39,11 @@ async def revoke(db: AsyncSession, clock: Clock, device_id: int) -> Device:
     await db.flush()
     await publish(db, "device_revoked", {"device_id": dev.id})
     return dev
+
+
+ONLINE_WINDOW = timedelta(seconds=30)
+
+
+def is_online(dev: Device, now: datetime) -> bool:
+    """La tablet manda heartbeat cada pocos segundos; 30 s sin él = desconectada."""
+    return dev.is_active and dev.last_seen_at is not None and now - dev.last_seen_at <= ONLINE_WINDOW

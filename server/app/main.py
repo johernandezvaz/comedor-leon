@@ -4,7 +4,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, devices, employees, events, health, kiosk, records, reports
+from app.api import admins, auth, devices, employees, events, health, kiosk, records, reports
+from app.api import settings as settings_api
 from app.clock import Clock, system_clock
 from app.config import Settings, get_settings
 from app.docs import mount_docs
@@ -48,7 +49,7 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None, dat
         return JSONResponse({"detail": exc.message, "field": exc.field}, status_code=exc.status_code)
 
     app.add_middleware(SecurityHeadersMiddleware)
-    for module in (health, auth, kiosk, devices, employees, records, reports, events):
+    for module in (health, auth, kiosk, devices, admins, employees, records, reports, settings_api, events):
         app.include_router(module.router)
 
     if settings.is_dev:
