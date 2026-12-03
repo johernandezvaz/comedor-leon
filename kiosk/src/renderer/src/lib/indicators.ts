@@ -1,6 +1,5 @@
 /** Estado de los indicadores de la barra superior (punto + texto; nunca solo color). */
-export type ConnectionState = 'unconfigured' | 'connecting' | 'online' | 'offline'
-export type PrinterState = 'unknown' | 'ready' | 'error'
+import type { ConnectionState, PrinterStatus } from '../../../shared/ipc'
 
 export type Tone = 'success' | 'warning' | 'error' | 'idle'
 
@@ -24,13 +23,15 @@ export function connectionIndicator(state: ConnectionState): Indicator {
       return { tone: 'warning', label: 'Conectando…' }
     case 'offline':
       return { tone: 'error', label: 'Sin conexión' }
+    case 'unauthorized':
+      return { tone: 'error', label: 'No autorizado' }
     case 'unconfigured':
       return { tone: 'idle', label: 'Sin configurar' }
   }
 }
 
-export function printerIndicator(state: PrinterState): Indicator {
-  switch (state) {
+export function printerIndicator(p: PrinterStatus): Indicator {
+  switch (p.state) {
     case 'ready':
       return { tone: 'success', label: 'Impresora lista' }
     case 'error':

@@ -12,13 +12,15 @@ from app.schemas import (
     LoginIn,
     OkOut,
     PrintFailedIn,
+    PrintResultIn,
     RegisterIn,
     RegistrationOut,
     ShiftOut,
+    TicketOut,
     VisitorIn,
 )
 from app.services import auth as auth_service
-from app.services import registration, settings_store
+from app.services import print_jobs, registration, settings_store
 from app.services.shifts import ShiftWindow, load_shifts, next_shift, resolve_shift
 
 router = APIRouter(prefix="/api/kiosk", tags=["kiosk"])
@@ -102,4 +104,16 @@ async def verify_admin(body: LoginIn, request: Request, db: DB, clock: ClockDep)
     await db.commit()
     if not ok:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Credenciales de administrador incorrectas.")
+    return OkOut()
+
+
+@router.get("/print-jobs/{job_id}", response_model=TicketOut, responses={404: {}})
+async def take_print_job(job_id: int, dev: KioskDevice, db: DB, clock: ClockDep) -> TicketOut:
+    """Datos del ticket a reimprimir (el trabajo pasa a SENT)."""
+    return TicketOut.model_validate(await print_jobs.take_job(db, clock, job_id, dev))
+
+
+@router.post("/print-jobs/{job_id}/result", response_model=OkOut, responses={404: {}})
+async def print_job_result(job_id: int, body: PrintResultIn, dev: KioskDevice, db: DB, clock: ClockDep) -> OkOut:
+    await print_jobs.finish_job(db, clock, job_id, dev, body.ok, body.error)
     return OkOut()

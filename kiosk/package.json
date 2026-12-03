@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Kiosko del comedor (tablet): captura e impresión de tickets",
+  "productName": "Comedor Kiosko",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -18,7 +19,8 @@
     "@comedor/shared": "workspace:*",
     "lucide-react": "1.85.0",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

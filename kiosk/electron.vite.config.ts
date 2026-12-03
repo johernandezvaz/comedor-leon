@@ -27,12 +27,24 @@ function cspInBuild(): Plugin {
   }
 }
 
+/**
+ * Los paquetes del workspace son TypeScript fuente: hay que empaquetarlos, no dejarlos como
+ * require() externo (Node no los puede cargar). zod también va dentro del bundle.
+ */
+const bundled = { exclude: ['@comedor/shared', '@comedor/design-tokens', '@comedor/api-types', 'zod'] }
+
 export default defineConfig({
   main: {
-    build: { rollupOptions: { input: { index: resolve(__dirname, 'src/main/index.ts') } } }
+    build: {
+      externalizeDeps: bundled,
+      rollupOptions: { input: { index: resolve(__dirname, 'src/main/index.ts') } }
+    }
   },
   preload: {
-    build: { rollupOptions: { input: { index: resolve(__dirname, 'src/preload/index.ts') } } }
+    build: {
+      externalizeDeps: bundled,
+      rollupOptions: { input: { index: resolve(__dirname, 'src/preload/index.ts') } }
+    }
   },
   renderer: {
     root: resolve(__dirname, 'src/renderer'),

@@ -1,10 +1,12 @@
-import { shiftScheduleLine, type ShiftInfo } from '../lib/shifts'
+import type { ShiftInfo } from '../../../shared/ipc'
+import { shiftScheduleLine } from '../lib/shifts'
 
-/** Pie marino profundo con los horarios de los turnos. */
+/** Pie marino profundo con los horarios de los turnos (vienen del servidor). */
 export function Footer({ shifts }: { shifts: ShiftInfo[] }) {
+  const line = shiftScheduleLine(shifts)
   return (
-    <footer className="flex shrink-0 items-center justify-center bg-primary-deep px-huge py-lg text-kiosk-body text-on-primary-mute">
-      {shiftScheduleLine(shifts)}
+    <footer className="flex min-h-kiosk shrink-0 items-center justify-center bg-primary-deep px-huge py-lg text-kiosk-body text-on-primary-mute">
+      {line || '\u00a0'}
     </footer>
   )
 }

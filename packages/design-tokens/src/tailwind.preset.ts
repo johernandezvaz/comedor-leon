@@ -101,6 +101,8 @@ export const boxShadow = {
 export const layout = {
   'kiosk-bar': '96px',
   'kiosk-input': '160px',
+  // button-kiosk-confirm: padding 28px 48px
+  'confirm-y': '28px',
   key: '96px',
   'key-compact': '80px',
   'status-icon': '160px',
@@ -132,6 +134,13 @@ const preset: Partial<Config> = {
       },
       transitionDuration: {
         key: '120ms'
+      },
+      // Barra de progreso del panel de estado: se vacía en el tiempo restante (duración inline).
+      keyframes: {
+        drain: { from: { transform: 'scaleX(1)' }, to: { transform: 'scaleX(0)' } }
+      },
+      animation: {
+        drain: 'drain linear forwards'
       },
       screens: {
         // Kiosko a 1366×768 y menor → tamaños compactos.

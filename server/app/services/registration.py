@@ -16,12 +16,12 @@ from app.clock import Clock
 from app.config import get_settings
 from app.errors import ValidationFailed
 from app.events import publish
-from app.models import Admin, Device, Employee, MealRecord
+from app.models import Admin, Device, Employee, MealRecord, Shift
 from app.services import settings_store
 from app.services.employees import normalize_employee_number
 from app.services.folio import next_folio
 from app.services.passwords import verify_secret
-from app.services.shifts import ShiftWindow, load_shifts, resolve_shift
+from app.services.shifts import load_shifts, resolve_shift
 
 UNIQUE_SHIFT_INDEX = "uq_meal_employee_shift_day"
 
@@ -65,6 +65,7 @@ class Ticket:
     created_at: datetime
     company_title: str
     footer: str
+    reprint: bool = False
 
 
 @dataclass
@@ -92,15 +93,22 @@ def _record_event(rec: MealRecord) -> dict[str, object]:
     }
 
 
-async def _ticket(db: AsyncSession, rec: MealRecord, shift: ShiftWindow, authorizer: str | None) -> Ticket:
+async def build_ticket(db: AsyncSession, rec: MealRecord, *, reprint: bool = False) -> Ticket:
+    """Datos del ticket a partir del registro guardado (sirve igual para registro y reimpresión)."""
     s = await settings_store.get_all(db)
+    label = await db.scalar(select(Shift.label).where(Shift.code == rec.shift_code)) or rec.shift_code
+    authorizer = (
+        await db.scalar(select(Admin.full_name).where(Admin.id == rec.authorized_by))
+        if rec.authorized_by is not None
+        else None
+    )
     return Ticket(
         record_id=rec.id, folio=rec.folio, type=rec.type,
         employee_number=rec.employee_number_snapshot, name=rec.name_snapshot,
         department=rec.department_snapshot, visitor_name=rec.visitor_name,
-        authorized_by_name=authorizer, shift_code=shift.code, shift_label=shift.label,
+        authorized_by_name=authorizer, shift_code=rec.shift_code, shift_label=label,
         service_date=rec.service_date, created_at=rec.created_at,
-        company_title=str(s["company_title"]), footer=str(s["ticket_footer"]),
+        company_title=str(s["company_title"]), footer=str(s["ticket_footer"]), reprint=reprint,
     )
 
 
@@ -154,7 +162,7 @@ async def register_employee(db: AsyncSession, clock: Clock, device: Device | Non
         db.add(rec)
         await db.flush()
         await publish(db, "record_created", _record_event(rec))
-        ticket = await _ticket(db, rec, shift, None)
+        ticket = await build_ticket(db, rec)
         await db.commit()
     except IntegrityError as exc:
         # Carrera: otro registro simultáneo del mismo empleado ganó; el índice único lo detuvo.
@@ -238,7 +246,7 @@ async def register_visitor(
     db.add(rec)
     await db.flush()
     await publish(db, "record_created", _record_event(rec))
-    ticket = await _ticket(db, rec, shift, admin.full_name)
+    ticket = await build_ticket(db, rec)
     await db.commit()
     return Result(Outcome.SUCCESS, "¡Buen provecho!", f"VISITANTE · {shift.label}", ticket=ticket)
 

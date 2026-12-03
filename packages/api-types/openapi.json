@@ -444,6 +444,107 @@
         }
       }
     },
+    "/api/kiosk/print-jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "kiosk"
+        ],
+        "summary": "Take Print Job",
+        "description": "Datos del ticket a reimprimir (el trabajo pasa a SENT).",
+        "operationId": "take_print_job_api_kiosk_print_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kiosk/print-jobs/{job_id}/result": {
+      "post": {
+        "tags": [
+          "kiosk"
+        ],
+        "summary": "Print Job Result",
+        "operationId": "print_job_result_api_kiosk_print_jobs__job_id__result_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrintResultIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/devices": {
       "get": {
         "tags": [
@@ -533,6 +634,109 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeviceOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/records/{record_id}/reprint": {
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Reprint",
+        "operationId": "reprint_api_records__record_id__reprint_post",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReprintIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintJobOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/print-jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Get Print Job",
+        "operationId": "get_print_job_api_print_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintJobOut"
                 }
               }
             }
@@ -849,6 +1053,35 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Web Events",
+        "operationId": "web_events_api_events_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/kiosk/events": {
+      "get": {
+        "tags": [
+          "events",
+          "kiosk"
+        ],
+        "summary": "Kiosk Events",
+        "operationId": "kiosk_events_api_kiosk_events_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
           }
         }
       }
@@ -1335,6 +1568,89 @@
         ],
         "title": "PrintFailedIn"
       },
+      "PrintJobOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "record_id": {
+            "type": "integer",
+            "title": "Record Id"
+          },
+          "device_id": {
+            "type": "integer",
+            "title": "Device Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SENT",
+              "PRINTED",
+              "ERROR"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "record_id",
+          "device_id",
+          "status",
+          "error",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PrintJobOut"
+      },
+      "PrintResultIn": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "PrintResultIn"
+      },
       "RecordOut": {
         "properties": {
           "id": {
@@ -1570,6 +1886,24 @@
         ],
         "title": "RegistrationOut"
       },
+      "ReprintIn": {
+        "properties": {
+          "device_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id",
+            "description": "Tablet destino; por defecto la del registro."
+          }
+        },
+        "type": "object",
+        "title": "ReprintIn"
+      },
       "ShiftOut": {
         "properties": {
           "code": {
@@ -1713,6 +2047,11 @@
           "footer": {
             "type": "string",
             "title": "Footer"
+          },
+          "reprint": {
+            "type": "boolean",
+            "title": "Reprint",
+            "default": false
           }
         },
         "type": "object",

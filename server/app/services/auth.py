@@ -75,3 +75,13 @@ async def revoke_session(db: AsyncSession, clock: Clock, token: str) -> None:
     sess = await db.get(AdminSession, token_hash(token))
     if sess is not None and sess.revoked_at is None:
         sess.revoked_at = clock.now()
+
+
+async def is_session_alive(db: AsyncSession, clock: Clock, token: str) -> bool:
+    """Como resolve_session pero de solo lectura: un SSE abierto no extiende la sesión."""
+    sess = await db.get(AdminSession, token_hash(token))
+    if sess is None or sess.revoked_at is not None or not sess.admin.is_active:
+        return False
+    now = clock.now()
+    idle = timedelta(minutes=get_settings().session_idle_minutes)
+    return now < sess.expires_at and now - sess.last_activity_at < idle

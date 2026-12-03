@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import ValidationFailed
+from app.events import publish
 from app.models import Employee, Setting
 from app.services.employees import normalize_employee_number
 
@@ -53,6 +54,8 @@ async def update(db: AsyncSession, changes: dict[str, Any]) -> dict[str, Any]:
     for key, value in clean.items():
         stmt = insert(Setting).values(key=key, value=value)
         await db.execute(stmt.on_conflict_do_update(index_elements=[Setting.key], set_={"value": value}))
+    if clean:
+        await publish(db, "settings_changed", {"keys": sorted(clean)})
     return await get_all(db)
 
 

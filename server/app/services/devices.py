@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.clock import Clock
 from app.errors import NotFoundError, ValidationFailed
+from app.events import publish
 from app.models import Device
 from app.services.passwords import new_token, token_hash
 
@@ -36,4 +37,5 @@ async def revoke(db: AsyncSession, clock: Clock, device_id: int) -> Device:
     dev.is_active = False
     dev.revoked_at = clock.now()
     await db.flush()
+    await publish(db, "device_revoked", {"device_id": dev.id})
     return dev

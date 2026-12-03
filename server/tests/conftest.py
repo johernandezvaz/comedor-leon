@@ -93,6 +93,7 @@ async def app(test_db_url: str, clock: FixedClock, tmp_path: Path) -> AsyncItera
                            password=VIEWER["password"], pin=None, must_change=False)
         await db.commit()
     yield application
+    await application.state.bus.stop()
     await application.state.engine.dispose()
 
 

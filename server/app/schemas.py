@@ -102,6 +102,7 @@ class TicketOut(ORM):
     created_at: datetime
     company_title: str
     footer: str
+    reprint: bool = False
 
 
 class RegistrationOut(ORM):
@@ -185,3 +186,27 @@ class DashboardOut(BaseModel):
     service_date: date
     today: DayTotalsOut
     recent: list[RecordOut]
+
+
+# --- reimpresión -------------------------------------------------------------
+
+PrintJobStatus = Literal["PENDING", "SENT", "PRINTED", "ERROR"]
+
+
+class ReprintIn(BaseModel):
+    device_id: int | None = Field(default=None, description="Tablet destino; por defecto la del registro.")
+
+
+class PrintJobOut(ORM):
+    id: int
+    record_id: int
+    device_id: int
+    status: PrintJobStatus
+    error: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class PrintResultIn(BaseModel):
+    ok: bool
+    error: str | None = Field(default=None, max_length=300)

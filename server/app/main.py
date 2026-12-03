@@ -6,12 +6,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import auth, devices, health, kiosk, reports
+from app.api import auth, devices, events, health, kiosk, records, reports
 from app.clock import Clock, system_clock
 from app.config import Settings, get_settings
 from app.docs import mount_docs
 from app.db import make_engine, make_sessionmaker
 from app.errors import BusinessError
+from app.events import EventBus
 from app.security import SecurityHeadersMiddleware
 from app.spa import mount_spa
 
@@ -19,10 +20,12 @@ from app.spa import mount_spa
 def create_app(settings: Settings | None = None, clock: Clock | None = None, database_url: str | None = None) -> FastAPI:
     settings = settings or get_settings()
     engine = make_engine(settings, database_url)
+    bus = EventBus(database_url or settings.database_url)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
+        await bus.stop()
         await engine.dispose()
 
     app = FastAPI(
@@ -37,13 +40,14 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None, dat
     app.state.clock = clock or system_clock()
     app.state.engine = engine
     app.state.sessionmaker = make_sessionmaker(engine)
+    app.state.bus = bus
 
     @app.exception_handler(BusinessError)
     async def business_error(_: Request, exc: BusinessError) -> JSONResponse:
         return JSONResponse({"detail": exc.message, "field": exc.field}, status_code=exc.status_code)
 
     app.add_middleware(SecurityHeadersMiddleware)
-    for module in (health, auth, kiosk, devices, reports):
+    for module in (health, auth, kiosk, devices, records, reports, events):
         app.include_router(module.router)
 
     if settings.is_dev:
