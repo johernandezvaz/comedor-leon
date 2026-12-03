@@ -1,0 +1,9 @@
+# Configuración completa (NSIS, autoarranque, ícono) en el paso 7.
+appId: mx.comedor.kiosko
+productName: Comedor Kiosko
+directories:
+  output: release
+files:
+  - out/**
+win:
+  target: nsis

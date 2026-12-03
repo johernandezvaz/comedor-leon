@@ -1,0 +1,14 @@
+/* Reglas base compartidas (se incluyen dentro de @layer base de cada app). */
+@layer base {
+  html {
+    @apply font-sans text-body-md text-ink antialiased;
+  }
+  .tabular,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: none;
+    @apply shadow-focus;
+  }
+}

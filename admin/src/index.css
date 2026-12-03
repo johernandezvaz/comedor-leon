@@ -1,0 +1,5 @@
+@import '@comedor/design-tokens/fonts.css';
+@import '@comedor/design-tokens/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

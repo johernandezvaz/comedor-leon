@@ -1,0 +1,25 @@
+{
+  "name": "comedor-leon",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test && pnpm test:server",
+    "test:server": "node scripts/run-server.mjs -m pytest -q",
+    "gen:api": "node scripts/run-server.mjs -m app.export_openapi packages/api-types/openapi.json && pnpm --filter @comedor/api-types gen",
+    "build:admin": "pnpm --filter @comedor/admin build",
+    "dev:admin": "pnpm --filter @comedor/admin dev",
+    "dev:kiosk": "pnpm --filter @comedor/kiosk dev",
+    "dev:kiosk:windowed": "pnpm --filter @comedor/kiosk dev:windowed",
+    "dev:server": "node scripts/vendor-swagger.mjs && node scripts/run-server.mjs -m app.serve --reload",
+    "db:migrate": "node scripts/run-server.mjs -m alembic upgrade head",
+    "db:seed": "node scripts/run-server.mjs -m app.seed",
+    "postinstall": "node scripts/vendor-swagger.mjs"
+  },
+  "devDependencies": {
+    "swagger-ui-dist": "^5.36.0"
+  }
+}

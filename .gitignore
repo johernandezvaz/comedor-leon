@@ -1,1 +1,16 @@
 /design
+node_modules/
+out/
+dist/
+release/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+# server
+server/.venv/
+server/app/static/
+server/app/docs_assets/vendor/
+__pycache__/
+.pytest_cache/
+*.pyc

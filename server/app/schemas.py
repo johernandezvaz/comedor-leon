@@ -1,0 +1,187 @@
+"""Modelos de entrada/salida del API (fuente de los tipos TS vía OpenAPI)."""
+
+from datetime import date, datetime, time
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+Role = Literal["ADMIN", "VIEWER"]
+ShiftCode = Literal["DESAYUNO", "COMIDA", "CENA"]
+RecordType = Literal["EMPLOYEE", "VISITOR"]
+
+
+class ORM(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ErrorOut(BaseModel):
+    detail: str
+    field: str | None = None
+
+
+# --- auth -------------------------------------------------------------------
+
+
+class LoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=50)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class MeOut(ORM):
+    id: int
+    username: str
+    full_name: str
+    role: Role
+    must_change_credentials: bool
+
+
+class ChangeCredentialsIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=8, max_length=200)
+    new_pin: str | None = Field(default=None, pattern=r"^[0-9]{4,6}$")
+
+
+class OkOut(BaseModel):
+    ok: bool = True
+
+
+# --- turnos -----------------------------------------------------------------
+
+
+class ShiftOut(BaseModel):
+    code: ShiftCode
+    label: str
+    start_time: time
+    end_time: time
+    enabled: bool
+
+
+# --- kiosko -----------------------------------------------------------------
+
+
+class KioskStateOut(BaseModel):
+    device_id: int
+    device_name: str
+    server_time: datetime
+    time_zone: str
+    company_title: str
+    shifts: list[ShiftOut]
+    active_shift: ShiftOut | None
+    next_shift: ShiftOut | None
+    visitor_locked_seconds: int
+
+
+class HeartbeatIn(BaseModel):
+    printer_status: Literal["UNKNOWN", "READY", "ERROR"]
+    printer_detail: str | None = Field(default=None, max_length=300)
+    app_version: str | None = Field(default=None, max_length=30)
+
+
+class RegisterIn(BaseModel):
+    employee_number: str = Field(pattern=r"^[0-9]{1,8}$")
+
+
+class VisitorIn(BaseModel):
+    # Se acepta cualquier cadena de dígitos: un PIN mal capturado cuenta como intento fallido.
+    pin: str = Field(pattern=r"^[0-9]{1,12}$")
+    visitor_name: str | None = Field(default=None, max_length=120)
+
+
+class TicketOut(ORM):
+    record_id: int
+    folio: str
+    type: RecordType
+    employee_number: str | None
+    name: str | None
+    department: str | None
+    visitor_name: str | None
+    authorized_by_name: str | None
+    shift_code: ShiftCode
+    shift_label: str
+    service_date: date
+    created_at: datetime
+    company_title: str
+    footer: str
+
+
+class RegistrationOut(ORM):
+    outcome: Literal[
+        "SUCCESS", "VISITOR_REQUIRED", "NOT_FOUND", "INACTIVE", "OUT_OF_HOURS", "DUPLICATE", "WRONG_PIN", "LOCKED"
+    ]
+    tone: Literal["success", "error", "warning", "info"]
+    message: str
+    detail: str | None
+    ticket: TicketOut | None
+    attempts_left: int | None
+    locked_seconds: int | None
+
+
+class PrintFailedIn(BaseModel):
+    error: str = Field(min_length=1, max_length=300)
+
+
+# --- dispositivos -----------------------------------------------------------
+
+
+class DeviceIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+class DeviceOut(ORM):
+    id: int
+    name: str
+    is_active: bool
+    created_at: datetime
+    revoked_at: datetime | None
+    last_seen_at: datetime | None
+    printer_status: Literal["UNKNOWN", "READY", "ERROR"]
+    printer_detail: str | None
+    app_version: str | None
+
+
+class DeviceCreatedOut(BaseModel):
+    device: DeviceOut
+    token: str = Field(description="Se muestra una sola vez; en BD solo queda su hash.")
+
+
+# --- registros y reportes ---------------------------------------------------
+
+
+class RecordOut(ORM):
+    id: int
+    folio: str
+    type: RecordType
+    employee_number: str | None
+    name: str | None
+    department: str | None
+    visitor_name: str | None
+    authorized_by_name: str | None
+    shift_code: ShiftCode
+    service_date: date
+    created_at: datetime
+    printed: bool
+
+
+class DayTotalsOut(ORM):
+    service_date: date
+    total: int
+    desayuno: int
+    comida: int
+    cena: int
+    visitors: int
+
+
+class ByDateOut(BaseModel):
+    rows: list[DayTotalsOut]
+    totals: DayTotalsOut
+
+
+class RecordPageOut(BaseModel):
+    items: list[RecordOut]
+    total: int
+
+
+class DashboardOut(BaseModel):
+    service_date: date
+    today: DayTotalsOut
+    recent: list[RecordOut]

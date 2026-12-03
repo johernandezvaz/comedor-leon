@@ -1,0 +1,12 @@
+packages:
+  - packages/*
+  - admin
+  - kiosk
+
+allowBuilds:
+  electron: true
+  esbuild: true
+  # Solo sirve para instaladores Squirrel; usamos NSIS.
+  electron-winstaller: false
+  # Telemetría de instalación (la trae swagger-ui-dist): no se permite.
+  "@scarf/scarf": false

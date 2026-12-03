@@ -1,0 +1,14 @@
+@import '@comedor/design-tokens/fonts.css';
+@import '@comedor/design-tokens/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Kiosko: sin selección de texto, sin scroll, sin menú contextual visual. */
+  html,
+  body,
+  #root {
+    @apply h-full select-none;
+  }
+}
