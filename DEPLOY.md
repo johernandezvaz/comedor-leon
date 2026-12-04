@@ -82,6 +82,14 @@ Crea las tablas y los datos iniciales (turnos, ajustes y el usuario `admin`):
 
 El usuario inicial es **admin**, con contraseña `admin123` y PIN `1234`. El sistema obliga a cambiar ambos en el primer acceso. Hazlo de inmediato.
 
+Para crear otro usuario desde la consola, sin entrar al panel. El usuario puede ser un correo:
+
+```powershell
+.venv\Scripts\python -m app.create_admin nombre.apellido@empresa.com "Nombre Apellido"
+```
+
+Pide la contraseña temporal y el PIN sin mostrarlos. Con `--rol VIEWER` crea un usuario de consulta, sin PIN. El usuario deberá cambiar la contraseña al entrar.
+
 ### Panel web (compilación)
 
 El panel de administración se compila a archivos estáticos que sirve el mismo servidor (`server/app/static`). En la PC que tenga Node, desde la raíz del proyecto:
@@ -116,6 +124,29 @@ Si el panel ya está compilado, o el servidor no tiene Node, se puede iniciar so
 cd C:\comedor\server
 .venv\Scripts\python -m app.serve
 ```
+
+### Arranque con un lanzador externo (satélite u otro)
+
+Si otro programa arranca el servidor con uvicorn, regístralo así:
+
+| Campo | Valor |
+|---|---|
+| Carpeta | `server` |
+| Puerto | `4563` |
+| Punto de entrada | `app.main:app` |
+| Intérprete | `server\.venv\Scripts\python.exe` (o autodetectar) |
+| Archivo de entorno | `.env` |
+
+No hace falta ninguna variable de entorno extra: el servidor funciona con la configuración por defecto de uvicorn.
+
+Después de cada actualización del código, reinstala las dependencias antes de reiniciar el lanzador:
+
+```powershell
+cd C:\comedor\server
+.venv\Scripts\pip install -r requirements.txt
+```
+
+El lanzador no compila el panel: corre `pnpm build:admin` después de cada actualización.
 
 ### Arranque automático (Programador de tareas)
 

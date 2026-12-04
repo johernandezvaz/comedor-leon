@@ -4,7 +4,7 @@ import json
 import logging
 from typing import Any
 
-import psycopg
+import asyncpg
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,7 +22,6 @@ async def publish(db: AsyncSession, event: str, data: dict[str, Any]) -> None:
 
 
 def libpq_dsn(sqlalchemy_url: str) -> str:
-
     return make_url(sqlalchemy_url).set(drivername="postgresql").render_as_string(hide_password=False)
 
 
@@ -44,20 +43,27 @@ class EventBus:
     async def _run(self) -> None:
         backoff = 1.0
         while True:
+            conn: asyncpg.Connection | None = None
             try:
-                async with await psycopg.AsyncConnection.connect(self._dsn, autocommit=True) as conn:
-                    await conn.execute(f"LISTEN {CHANNEL}")
-                    self._ready.set()
-                    backoff = 1.0
-                    async for notify in conn.notifies():
-                        self._dispatch(notify.payload)
+                conn = await asyncpg.connect(self._dsn)
+                lost = asyncio.Event()
+                conn.add_termination_listener(lambda _c: lost.set())
+                await conn.add_listener(CHANNEL, lambda _c, _pid, _ch, payload: self._dispatch(payload))
+                self._ready.set()
+                backoff = 1.0
+                await lost.wait()  # asyncpg entrega las notificaciones por callback; aquí solo se espera la caída
+                raise ConnectionError("Conexión LISTEN cerrada por el servidor")
             except asyncio.CancelledError:
                 raise
-            except Exception: 
+            except Exception:
                 self._ready.clear()
                 log.exception("Listener de eventos caído; reintento en %.0f s", backoff)
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2, 30)
+            finally:
+                if conn is not None and not conn.is_closed():
+                    with contextlib.suppress(Exception):
+                        await asyncio.shield(conn.close(timeout=2))
 
     def _dispatch(self, payload: str) -> None:
         try:

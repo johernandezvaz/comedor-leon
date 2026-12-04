@@ -4,10 +4,8 @@ La base de TEST_DATABASE_URL (debe terminar en _test) se borra y se recrea una v
 se migra con Alembic (así también se prueba la migración) y se vacía antes de cada prueba.
 """
 
-import asyncio
 import os
 
-# Antes de importar app: bcrypt rápido y entorno de pruebas (las variables de entorno ganan a .env).
 os.environ["ENV"] = "test"
 os.environ["BCRYPT_ROUNDS"] = "4"
 
@@ -46,11 +44,6 @@ TABLES = (
 # Administrador listo para usar en pruebas (sin cambio obligatorio).
 JEFE = {"username": "jefe", "password": "secreta123", "pin": "4321"}
 VIEWER = {"username": "consulta", "password": "consulta123"}
-
-
-def pytest_asyncio_loop_factories(config: pytest.Config, item: pytest.Item) -> dict[str, object]:
-    # psycopg async no soporta el ProactorEventLoop de Windows.
-    return {"selector": asyncio.SelectorEventLoop}
 
 
 @pytest.fixture(scope="session")

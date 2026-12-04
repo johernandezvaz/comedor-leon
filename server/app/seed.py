@@ -75,4 +75,4 @@ async def run(settings: Settings) -> None:
 
 if __name__ == "__main__":
 
-    asyncio.run(run(get_settings()), loop_factory=asyncio.SelectorEventLoop)
+    asyncio.run(run(get_settings()))

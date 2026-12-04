@@ -1,19 +1,16 @@
 import asyncio
+import sys
 
-from uvicorn.config import Config
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.serve import selector_loop
 
-
-def test_uvicorn_usa_selector_event_loop() -> None:
-    """psycopg async no funciona con ProactorEventLoop (default de uvicorn en Windows con 1 worker)."""
-    factory = Config("app.main:app", loop="app.serve:selector_loop").get_loop_factory()
-    assert factory is selector_loop
-    loop = factory()
-    try:
-        assert isinstance(loop, asyncio.SelectorEventLoop)
-    finally:
-        loop.close()
+async def test_base_funciona_con_el_loop_por_defecto(db: AsyncSession) -> None:
+    """asyncpg funciona con el ProactorEventLoop que uvicorn usa por defecto en Windows,
+    así que cualquier lanzador (satélite, servicio) puede arrancar la app sin opciones especiales."""
+    if sys.platform == "win32":
+        assert isinstance(asyncio.get_running_loop(), asyncio.ProactorEventLoop)
+    assert (await db.execute(text("SELECT 1"))).scalar() == 1
 
 
 def test_avisos_de_arranque(tmp_path) -> None:  # type: ignore[no-untyped-def]
